@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ElectroMart | Admin Dashboard</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        .admin-container { max-width: 1150px; margin: 30px auto; padding: 20px; }
+        .admin-form, .admin-table { background: #fff; padding: 20px; border-radius: 8px; margin-bottom: 30px; box-shadow: 0 2px 6px rgba(0,0,0,0.1); overflow-x: auto; }
+        .admin-form input, .admin-form textarea { display: block; width: 100%; margin-bottom: 12px; padding: 8px; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 10px; border-bottom: 1px solid #ddd; text-align: left; vertical-align: middle; font-size: 14px; }
+        td input[type="text"], td input[type="number"] { width: 100%; padding: 6px; }
+        .thumb { width: 50px; height: 50px; object-fit: cover; border-radius: 4px; display: block; margin-bottom: 4px; }
+        .btn-update { background: #2563eb; color: #fff; border: none; padding: 6px 12px; cursor: pointer; border-radius: 4px; }
+        .btn-delete { background: #dc2626; color: #fff; border: none; padding: 6px 12px; cursor: pointer; border-radius: 4px; }
+    </style>
+</head>
+<body>
+
+    <header class="main-header">
+        <div class="header-inner">
+            <div class="logo">⚡ ElectroMart Admin</div>
+            <div class="header-actions">
+                <a href="/" class="action-btn">← Back to Store</a>
+                <a href="/logout" class="action-btn">Logout</a>
+            </div>
+        </div>
+    </header>
+
+    <div class="admin-container">
+
+        <!-- ADD NEW PRODUCT -->
+        <div class="admin-form">
+            <h2>Add New Product</h2>
+            <form action="/admin/add" method="POST" enctype="multipart/form-data">
+                <input type="text" name="name" placeholder="Product Name (e.g. Gaming Mouse)" required>
+                <input type="text" name="category" placeholder="Category (e.g. Accessories)" required>
+                <input type="number" step="0.01" name="price" placeholder="Price in KSh (e.g. 2500)" required>
+                
+                <label for="image"><strong>Choose Product Image:</strong></label>
+                <input type="file" id="image" name="image" accept="image/*" required>
+                
+                <input type="number" name="stock" placeholder="Stock Quantity (e.g. 15)" required>
+                <textarea name="description" placeholder="Product description..."></textarea>
+                <button type="submit" class="btn-update">Add Product</button>
+            </form>
+        </div>
+
+        <!-- MANAGE EXISTING PRODUCTS -->
+        <div class="admin-table">
+            <h2>Manage Products (<%= products.length %>)</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Image</th>
+                        <th>Name</th>
+                        <th>Category</th>
+                        <th>Price (KSh)</th>
+                        <th>Stock</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% products.forEach(product => { %>
+                        <tr>
+                            <form action="/admin/update" method="POST" enctype="multipart/form-data">
+                                <td>
+                                    <%= product.id %>
+                                    <input type="hidden" name="id" value="<%= product.id %>">
+                                    <input type="hidden" name="existing_image" value="<%= product.image %>">
+                                </td>
+                                <td>
+                                    <img src="<%= product.image %>" alt="<%= product.name %>" class="thumb">
+                                    <input type="file" name="image" accept="image/*" style="font-size: 12px;">
+                                </td>
+                                <td><input type="text" name="name" value="<%= product.name %>" required></td>
+                                <td><input type="text" name="category" value="<%= product.category %>" required></td>
+                                <td><input type="number" step="0.01" name="price" value="<%= product.price %>" required></td>
+                                <td><input type="number" name="stock" value="<%= product.stock %>" required></td>
+                                <td>
+                                    <div style="display: flex; gap: 6px;">
+                                        <button type="submit" class="btn-update">Save</button>
+                            </form>
+                            <form action="/admin/delete" method="POST" onsubmit="return confirm('Delete this product?');">
+                                        <input type="hidden" name="id" value="<%= product.id %>">
+                                        <button type="submit" class="btn-delete">Delete</button>
+                            </form>
+                                    </div>
+                                </td>
+                        </tr>
+                    <% }) %>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- CUSTOMER ORDERS MANAGEMENT -->
+        <div class="admin-table">
+            <h2>Customer Orders (<%= orders.length %>)</h2>
+            <% if (orders.length === 0) { %>
+                <p style="color: #666;">No customer orders placed yet.</p>
+            <% } else { %>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Order #</th>
+                            <th>Customer</th>
+                            <th>Items Ordered</th>
+                            <th>Delivery Address</th>
+                            <th>Phone / Method</th>
+                            <th>Total (KSh)</th>
+                            <th>M-Pesa Receipt</th>
+                            <th>Status</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% orders.forEach(order => { %>
+                            <tr>
+                                <td><strong>#<%= order.id %></strong></td>
+                                <td>
+                                    <%= order.username %><br>
+                                    <small style="color:#666;"><%= order.email %></small>
+                                </td>
+                                <td style="max-width: 220px;"><%= order.items_summary %></td>
+                                <td><%= order.street_address || "N/A" %></td>
+                                <td><%= order.phone_number %></td>
+                                <td><strong>KSh <%= Number(order.total_amount).toLocaleString() %></strong></td>
+                                <td><%= order.mpesa_receipt || "—" %></td>
+                                <td>
+                                    <form action="/admin/order-status" method="POST" style="display: flex; gap: 6px;">
+                                        <input type="hidden" name="orderId" value="<%= order.id %>">
+                                        <select name="paymentStatus" style="padding: 5px;">
+                                            <option value="pending" <%= order.payment_status === 'pending' ? 'selected' : '' %>>Pending</option>
+                                            <option value="paid" <%= order.payment_status === 'paid' ? 'selected' : '' %>>Paid</option>
+                                            <option value="failed" <%= order.payment_status === 'failed' ? 'selected' : '' %>>Failed</option>
+                                        </select>
+                                        <button type="submit" class="btn-update">Update</button>
+                                    </form>
+                                </td>
+                                <td><%= new Date(order.created_at).toLocaleDateString() %></td>
+                            </tr>
+                        <% }) %>
+                    </tbody>
+
+                </table>
+            <% } %>
+        </div>
+
+    </div>
+
+</body>

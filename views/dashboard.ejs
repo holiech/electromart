@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Account &amp; Order Checkout | ElectroMart</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        body { background: #f1f1f2; color: #282828; }
+
+        .jumia-dash-wrap {
+            max-width: 1180px;
+            margin: 24px auto;
+            padding: 0 16px;
+            display: grid;
+            grid-template-columns: 1fr 340px;
+            gap: 20px;
+            align-items: start;
+        }
+        @media (max-width: 860px) {
+            .jumia-dash-wrap { grid-template-columns: 1fr; }
+        }
+
+        .j-card {
+            background: #ffffff;
+            border-radius: 6px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+            margin-bottom: 18px;
+            overflow: hidden;
+        }
+        .j-card-header {
+            padding: 14px 18px;
+            border-bottom: 1px solid #ededed;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 700;
+            font-size: 15px;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+        .j-badge-ok {
+            color: #16a34a;
+            font-size: 13px;
+            font-weight: 700;
+        }
+        .j-edit-link {
+            color: #f68b1e;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 700;
+        }
+        .j-card-body {
+            padding: 18px;
+        }
+
+        /* PROFILE HEADER & DETAILS */
+        .profile-top {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid #f1f1f2;
+            margin-bottom: 16px;
+        }
+        .profile-avatar {
+            width: 58px;
+            height: 58px;
+            border-radius: 50%;
+            background: #fff3e6;
+            color: #f68b1e;
+            font-size: 24px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-transform: uppercase;
+            border: 2px solid #f68b1e;
+        }
+        .profile-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+        @media (max-width: 600px) {
+            .profile-grid { grid-template-columns: 1fr; }
+        }
+        .info-box {
+            background: #fafafa;
+            border: 1px solid #ededed;
+            border-radius: 6px;
+            padding: 12px;
+        }
+        .info-box small {
+            display: block;
+            color: #75757a;
+            font-size: 12px;
+            margin-bottom: 4px;
+        }
+        .info-box strong {
+            font-size: 14px;
+            color: #282828;
+        }
+
+        /* JUMIA SELECTED PRODUCTS LIST WITH IMAGES */
+        .j-product-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            padding: 14px 0;
+            border-bottom: 1px solid #f1f1f2;
+        }
+        .j-product-item:last-child { border-bottom: none; }
+        .j-prod-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .j-prod-img {
+            width: 72px;
+            height: 72px;
+            object-fit: cover;
+            border-radius: 6px;
+            border: 1px solid #ededed;
+            background: #fafafa;
+        }
+        .j-prod-name {
+            font-weight: 600;
+            font-size: 15px;
+            margin-bottom: 4px;
+        }
+        .j-prod-meta {
+            font-size: 13px;
+            color: #75757a;
+        }
+        .j-prod-price {
+            font-weight: 700;
+            font-size: 16px;
+            color: #282828;
+            white-space: nowrap;
+        }
+
+        /* PAYMENT METHOD SELECTOR */
+        .pay-choice {
+            border: 1px solid #d4d4d6;
+            border-radius: 6px;
+            padding: 12px;
+            margin-bottom: 10px;
+            cursor: pointer;
+        }
+        .pay-choice.active {
+            border-color: #f68b1e;
+            background: #fff9f2;
+        }
+        .pay-choice label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        .pay-input {
+            width: 100%;
+            margin-top: 10px;
+            padding: 9px 12px;
+            border: 1px solid #d4d4d6;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        /* PREVIOUS ORDERS LIST */
+        .order-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #f1f1f2;
+            font-size: 14px;
+        }
+        .order-row:last-child { border-bottom: none; }
+        .status-pill {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            background: #fff3e6;
+            color: #f68b1e;
+        }
+        .status-pill.paid {
+            background: #dcfce7;
+            color: #16a34a;
+        }
+
+        /* RIGHT SUMMARY BOX & JUMIA ORANGE PAY BUTTON */
+        .j-summary {
+            background: #ffffff;
+            border-radius: 6px;
+            padding: 18px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+            position: sticky;
+            top: 84px;
+        }
+        .j-summary h3 {
+            font-size: 15px;
+            text-transform: uppercase;
+            border-bottom: 1px solid #ededed;
+            padding-bottom: 10px;
+            margin-bottom: 14px;
+        }
+        .j-sum-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+        .j-sum-total {
+            display: flex;
+            justify-content: space-between;
+            font-size: 18px;
+            font-weight: 800;
+            border-top: 1px solid #ededed;
+            padding-top: 12px;
+            margin-top: 12px;
+        }
+        .j-pay-btn {
+            width: 100%;
+            margin-top: 16px;
+            background: #f68b1e;
+            color: #ffffff;
+            border: none;
+            border-radius: 6px;
+            padding: 14px;
+            font-size: 15px;
+            font-weight: 700;
+            text-transform: uppercase;
+            cursor: pointer;
+            box-shadow: 0 4px 8px rgba(246, 139, 30, 0.3);
+        }
+        .j-pay-btn:hover { background: #e07b16; }
+        .j-pay-btn:disabled {
+            background: #cccccc;
+            box-shadow: none;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- JUMIA-STYLE HEADER -->
+    <header class="main-header">
+        <div class="header-inner">
+            <a href="/" class="logo">⚡ ElectroMart</a>
+            <div class="header-actions">
+                <a href="/" class="action-btn">🏠 Continue Shopping</a>
+                <% if (profile.role === "admin") { %>
+                    <a href="/admin" class="action-btn" style="color: #f68b1e;">⚙️ Admin Panel</a>
+                <% } %>
+                <a href="/logout" class="action-btn">Logout</a>
+            </div>
+        </div>
+    </header>
+
+    <div class="jumia-dash-wrap">
+        <!-- LEFT COLUMN -->
+        <div>
+            <!-- 1. USER PROFILE & SHIPPING DETAILS -->
+            <div class="j-card">
+                <div class="j-card-header">
+                    <span><span class="j-badge-ok">✔</span> 1. Customer Profile &amp; Delivery Address</span>
+                    <a href="/checkout" class="j-edit-link">EDIT ›</a>
+                </div>
+                <div class="j-card-body">
+                    <div class="profile-top">
+                        <div class="profile-avatar"><%= profile.username.charAt(0) %></div>
+                        <div>
+                            <h2 style="font-size: 19px; margin-bottom: 2px;">
+                                <%= profile.full_name || profile.username %>
+                            </h2>
+                            <p style="font-size: 13px; color: #75757a;">
+                                Username: <strong>@<%= profile.username %></strong> &bull; Role: <span style="text-transform: capitalize;"><%= profile.role %></span>
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="profile-grid">
+                        <div class="info-box">
+                            <small>Email Address</small>
+                            <strong><%= profile.email %></strong>
+                        </div>
+                        <div class="info-box">
+                            <small>Phone Number</small>
+                            <strong><%= profile.phone_number || "Not set" %></strong>
+                        </div>
+                        <div class="info-box" style="grid-column: 1 / -1;">
+                            <small>Delivery Street Address / Building</small>
+                            <strong><%= profile.street_address || "Not set" %></strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. SELECTED PRODUCTS WITH IMAGES -->
+            <div class="j-card">
+                <div class="j-card-header">
+                    <span><span class="j-badge-ok">✔</span> 2. Selected Products (<span id="dashItemCount">0</span>)</span>
+                    <a href="/#cartSection" class="j-edit-link">MODIFY CART ›</a>
+                </div>
+                <div class="j-card-body" id="dashCartItems">
+                    <p style="font-size: 13px; color: #75757a;">Loading selected products...</p>
+                </div>
+            </div> 
+
+                        <!-- 3. PAYMENT METHOD (M-PESA & CARD) -->
+            <div class="j-card">
+                <div class="j-card-header">
+                    <span><span class="j-badge-ok">✔</span> 3. Payment Method</span>
+                </div>
+                <div class="j-card-body">
+                    <div class="pay-choice active" id="mpesaChoice">
+                        <label>
+                            <input type="radio" name="dashPayMethod" value="mpesa" checked>
+                            <span>📱 M-Pesa Express (Safaricom STK Push)</span>
+                        </label>
+                        <input
+                            type="tel"
+                            id="dashMpesaPhone"
+                            class="pay-input"
+                            value="<%= profile.phone_number || '' %>"
+                            placeholder="Enter M-Pesa phone number (e.g. 0712345678)"
+                        >
+                    </div>
+
+                    <div class="pay-choice" id="cardChoice">
+                        <label>
+                            <input type="radio" name="dashPayMethod" value="card">
+                            <span>💳 Debit / Credit Card (Visa / Mastercard)</span>
+                        </label>
+                        <div id="dashCardFields" style="display: none; margin-top: 10px;">
+                            <input type="text" id="dashCardNum" class="pay-input" placeholder="Card Number (1234 5678 9101 1121)" maxlength="19">
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                                <input type="text" id="dashCardExp" class="pay-input" placeholder="MM/YY" maxlength="5">
+                                <input type="password" id="dashCardCvv" class="pay-input" placeholder="CVV" maxlength="4">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4. PREVIOUS ORDERS -->
+            <div class="j-card">
+                <div class="j-card-header">
+                    <span>📦 Previous Orders (<%= orders.length %>)</span>
+                </div>
+                <div class="j-card-body">
+                    <% if (orders.length === 0) { %>
+                        <p style="color: #75757a; font-size: 14px;">No completed orders yet. Click Pay Now to place your order!</p>
+                    <% } else { %>
+                        <% orders.forEach(order => { %>
+                            <div class="order-row">
+                                <div>
+                                    <strong>Order #<%= order.id %></strong><br>
+                                    <span style="font-size: 12px; color: #75757a;">
+                                        <%= new Date(order.created_at).toLocaleDateString() %> &bull; <%= order.phone_number %>
+                                    </span>
+                                </div>
+                                <div style="text-align: right;">
+                                    <strong>KSh <%= Number(order.total_amount).toLocaleString() %></strong><br>
+                                    <span class="status-pill <%= order.payment_status === 'paid' ? 'paid' : '' %>">
+                                        <%= order.payment_status %>
+                                    </span>
+                                </div>
+                            </div>
+                        <% }) %>
+                    <% } %>
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT COLUMN: ORDER SUMMARY & PAY BUTTON -->
+        <aside class="j-summary">
+            <h3>Order Summary</h3>
+            <div class="j-sum-row">
+                <span>Item's total (<span id="sumQty">0</span>)</span>
+                <span>KSh <span id="sumSubtotal">0</span></span>
+            </div>
+            <div class="j-sum-row">
+                <span>Delivery fees</span>
+                <span>KSh <span id="sumDelivery">250</span></span>
+            </div>
+            <div class="j-sum-total">
+                <span>Total</span>
+                <span style="color: #f68b1e;">KSh <span id="sumGrandTotal">0</span></span>
+            </div>
+
+            <button type="button" class="j-pay-btn" id="dashPayBtn">
+                PAY NOW (KSh <span id="btnPayAmount">0</span>)
+            </button>
+            <p id="dashPayStatus" style="margin-top: 12px; font-size: 13px; font-weight: 700; text-align: center;"></p>
+        </aside>
+    </div>
+
+    <script>
+        const cart = JSON.parse(localStorage.getItem("electromart_cart")) || [];
+        const productsBox = document.getElementById("dashCartItems");
+        const payBtn = document.getElementById("dashPayBtn");
+        const deliveryFee = cart.length > 0 ? 250 : 0;
+
+        let subtotal = 0;
+        let totalQty = 0;
+
+        if (cart.length === 0) {
+            productsBox.innerHTML = `<p style="color:#75757a; font-size:14px;">No items currently in your cart. <a href="/" style="color:#f68b1e; font-weight:700;">Browse products</a></p>`;
+            payBtn.disabled = true;
+        } else {
+            productsBox.innerHTML = cart.map(item => {
+                const lineTotal = item.price * item.quantity;
+                subtotal += lineTotal;
+                totalQty += item.quantity;
+                return `
+                    <div class="j-product-item">
+                        <div class="j-prod-left">
+                            <img src="${item.image || '/images/default.jpg'}" alt="${item.name}" class="j-prod-img">
+                            <div>
+                                <div class="j-prod-name">${item.name}</div>
+                                <div class="j-prod-meta">Qty: ${item.quantity} &times; KSh ${Number(item.price).toLocaleString()}</div>
+                            </div>
+                        </div>
+                        <div class="j-prod-price">KSh ${lineTotal.toLocaleString()}</div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        const grandTotal = subtotal + deliveryFee;
+        document.getElementById("dashItemCount").textContent = totalQty;
+        document.getElementById("sumQty").textContent = totalQty;
+        document.getElementById("sumSubtotal").textContent = subtotal.toLocaleString();
+        document.getElementById("sumDelivery").textContent = deliveryFee.toLocaleString();
+        document.getElementById("sumGrandTotal").textContent = grandTotal.toLocaleString();
+        document.getElementById("btnPayAmount").textContent = grandTotal.toLocaleString();
+
+        // Toggle M-Pesa vs Card inputs
+        document.querySelectorAll('input[name="dashPayMethod"]').forEach(radio => {
+            radio.addEventListener("change", () => {
+                const isMpesa = radio.value === "mpesa";
+                document.getElementById("mpesaChoice").classList.toggle("active", isMpesa);
+                document.getElementById("cardChoice").classList.toggle("active", !isMpesa);
+                document.getElementById("dashMpesaPhone").style.display = isMpesa ? "block" : "none";
+                document.getElementById("dashCardFields").style.display = isMpesa ? "none" : "block";
+            });
+        });
+
+        // Handle PAY NOW click
+        payBtn.addEventListener("click", async () => {
+            const statusEl = document.getElementById("dashPayStatus");
+            const paymentMethod = document.querySelector('input[name="dashPayMethod"]:checked').value;
+            const phoneNumber = document.getElementById("dashMpesaPhone").value.trim();
+            const deliveryAddress = "<%= profile.street_address || '' %>";
+
+            if (!deliveryAddress) {
+                statusEl.textContent = "Please click EDIT above to add your delivery address first.";
+                statusEl.style.color = "#dc2626";
+                return;
+            }
+
+            if (paymentMethod === "mpesa" && !phoneNumber) {
+                statusEl.textContent = "Please enter your M-Pesa phone number.";
+                statusEl.style.color = "#dc2626";
+                return;
+            }
+
+            statusEl.textContent = "Sending M-Pesa prompt...";
+            statusEl.style.color = "#282828";
+            payBtn.disabled = true;
+
+            try {
+                const res = await fetch("/checkout", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        items: cart,
+                        totalAmount: grandTotal,
+                        paymentMethod,
+                        phoneNumber,
+                        deliveryAddress
+                    })
+                });
+
+                const data = await res.json();
+                if (data.success) {
+                    localStorage.removeItem("electromart_cart");
+                    statusEl.textContent = data.message || `Order #${data.orderId} placed!`;
+                    statusEl.style.color = "#16a34a";
+                    setTimeout(() => { window.location.reload(); }, 1800);
+                } else {
+                    statusEl.textContent = data.message || "Payment failed.";
+                    statusEl.style.color = "#dc2626";
+                    payBtn.disabled = false;
+                }
+            } catch (err) {
+                statusEl.textContent = "Network error. Check terminal.";
+                statusEl.style.color = "#dc2626";
+                payBtn.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>
+
+
+
+
