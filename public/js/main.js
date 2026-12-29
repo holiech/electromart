@@ -99,12 +99,15 @@ document.addEventListener("DOMContentLoaded", () => {
             const id = Number(btn.dataset.id);
             const name = btn.dataset.name;
             const price = Number(btn.dataset.price);
+            const cardImg = btn.closest(".product-card")?.querySelector("img")?.getAttribute("src") || "";
+            const image = btn.dataset.image || cardImg;
 
             const existing = cart.find((item) => item.id === id);
             if (existing) {
                 existing.quantity += 1;
+                if (!existing.image && image) existing.image = image;
             } else {
-                cart.push({ id, name, price, quantity: 1 });
+                cart.push({ id, name, price, image, quantity: 1 });
             }
 
             localStorage.setItem("electromart_cart", JSON.stringify(cart));

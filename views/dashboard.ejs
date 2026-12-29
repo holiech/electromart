@@ -5,248 +5,453 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>My Account &amp; Order Checkout | ElectroMart</title>
     <link rel="stylesheet" href="/css/style.css">
-    <style>
-        body { background: #f1f1f2; color: #282828; }
+                    <style>
+        :root {
+            --brand: #f68b1e;
+            --brand-dark: #e07b16;
+            --bg: #f4f5f7;
+            --card: #ffffff;
+            --text: #1f2937;
+            --muted: #6b7280;
+            --border: #e5e7eb;
+        }
 
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html, body {
+            max-width: 100%;
+            overflow-x: hidden;
+            background: var(--bg);
+            color: var(--text);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            line-height: 1.45;
+        }
+
+        /* CLEAN RESPONSIVE HEADER */
+        .main-header {
+            background: #ffffff;
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .main-header .header-inner {
+            max-width: 1180px;
+            margin: 0 auto;
+            display: flex !important;
+            flex-wrap: wrap !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+            padding: 10px 14px !important;
+            gap: 8px !important;
+        }
+        .logo {
+            font-size: 19px;
+            font-weight: 800;
+            color: var(--text);
+            text-decoration: none;
+            white-space: nowrap;
+        }
+        .main-header .header-actions {
+            display: flex !important;
+            flex-wrap: wrap !important;
+            align-items: center !important;
+            gap: 6px !important;
+            width: auto !important;
+        }
+        .main-header .action-btn {
+            padding: 6px 10px !important;
+            font-size: 12px !important;
+            font-weight: 600 !important;
+            color: var(--text);
+            text-decoration: none;
+            border-radius: 6px !important;
+            border: 1px solid var(--border) !important;
+            background: #f9fafb !important;
+            white-space: nowrap !important;
+            transition: background 0.15s;
+        }
+        .main-header .action-btn:hover { background: #e5e7eb !important; }
+
+        /* MAIN GRID */
         .jumia-dash-wrap {
             max-width: 1180px;
-            margin: 24px auto;
-            padding: 0 16px;
+            margin: 18px auto;
+            padding: 0 14px 40px;
             display: grid;
-            grid-template-columns: 1fr 340px;
-            gap: 20px;
+            grid-template-columns: 1fr 350px;
+            gap: 18px;
             align-items: start;
         }
         @media (max-width: 860px) {
             .jumia-dash-wrap { grid-template-columns: 1fr; }
         }
 
+        /* MODERN CARDS */
         .j-card {
-            background: #ffffff;
-            border-radius: 6px;
-            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
-            margin-bottom: 18px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+            margin-bottom: 16px;
             overflow: hidden;
         }
         .j-card-header {
-            padding: 14px 18px;
-            border-bottom: 1px solid #ededed;
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border);
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 12px;
             font-weight: 700;
-            font-size: 15px;
-            text-transform: uppercase;
-            letter-spacing: 0.3px;
+            font-size: 13.5px;
+            letter-spacing: 0.2px;
+            background: #fafafa;
         }
         .j-badge-ok {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #dcfce7;
             color: #16a34a;
-            font-size: 13px;
-            font-weight: 700;
+            font-size: 11px;
+            margin-right: 4px;
         }
         .j-edit-link {
-            color: #f68b1e;
+            color: var(--brand);
             text-decoration: none;
-            font-size: 13px;
+            font-size: 12.5px;
             font-weight: 700;
+            white-space: nowrap;
+            flex-shrink: 0;
         }
-        .j-card-body {
-            padding: 18px;
-        }
+        .j-card-body { padding: 16px; }
 
-        /* PROFILE HEADER & DETAILS */
+        /* COMPACT PROFILE SECTION */
         .profile-top {
             display: flex;
             align-items: center;
-            gap: 16px;
-            padding-bottom: 16px;
-            border-bottom: 1px solid #f1f1f2;
-            margin-bottom: 16px;
+            gap: 12px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 14px;
         }
         .profile-avatar {
-            width: 58px;
-            height: 58px;
+            width: 46px;
+            height: 46px;
             border-radius: 50%;
             background: #fff3e6;
-            color: #f68b1e;
-            font-size: 24px;
+            color: var(--brand);
+            font-size: 19px;
             font-weight: 800;
             display: flex;
             align-items: center;
             justify-content: center;
             text-transform: uppercase;
-            border: 2px solid #f68b1e;
+            border: 1.5px solid var(--brand);
+            flex-shrink: 0;
         }
         .profile-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 14px;
+            gap: 10px;
         }
-        @media (max-width: 600px) {
+        @media (max-width: 480px) {
             .profile-grid { grid-template-columns: 1fr; }
         }
         .info-box {
-            background: #fafafa;
-            border: 1px solid #ededed;
-            border-radius: 6px;
-            padding: 12px;
+            background: #f9fafb;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 10px 12px;
         }
         .info-box small {
             display: block;
-            color: #75757a;
-            font-size: 12px;
-            margin-bottom: 4px;
+            color: var(--muted);
+            font-size: 11.5px;
+            margin-bottom: 2px;
         }
         .info-box strong {
-            font-size: 14px;
-            color: #282828;
+            font-size: 13.5px;
+            color: var(--text);
+            word-break: break-word;
         }
 
-        /* JUMIA SELECTED PRODUCTS LIST WITH IMAGES */
+        /* PRODUCT ITEMS */
         .j-product-item {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 14px;
-            padding: 14px 0;
-            border-bottom: 1px solid #f1f1f2;
+            gap: 12px;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border);
         }
-        .j-product-item:last-child { border-bottom: none; }
+        .j-product-item:last-child { border-bottom: none; padding-bottom: 0; }
+        .j-product-item:first-child { padding-top: 0; }
         .j-prod-left {
             display: flex;
             align-items: center;
-            gap: 14px;
+            gap: 12px;
+            min-width: 0;
         }
         .j-prod-img {
-            width: 72px;
-            height: 72px;
+            width: 60px;
+            height: 60px;
             object-fit: cover;
-            border-radius: 6px;
-            border: 1px solid #ededed;
-            background: #fafafa;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: #f9fafb;
+            flex-shrink: 0;
         }
         .j-prod-name {
             font-weight: 600;
-            font-size: 15px;
-            margin-bottom: 4px;
+            font-size: 14px;
+            margin-bottom: 3px;
         }
-        .j-prod-meta {
-            font-size: 13px;
-            color: #75757a;
-        }
+        .j-prod-meta { font-size: 12.5px; color: var(--muted); }
         .j-prod-price {
             font-weight: 700;
-            font-size: 16px;
-            color: #282828;
+            font-size: 14.5px;
+            color: var(--text);
             white-space: nowrap;
         }
 
-        /* PAYMENT METHOD SELECTOR */
+        /* QUANTITY & REMOVE CONTROLS */
+        .j-qty-controls {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 8px;
+        }
+        .j-qty-btn {
+            width: 26px;
+            height: 26px;
+            border: 1px solid var(--border);
+            background: #f9fafb;
+            color: var(--text);
+            border-radius: 5px;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .j-qty-btn:hover {
+            border-color: var(--brand);
+            color: var(--brand);
+        }
+        .j-qty-val {
+            min-width: 22px;
+            text-align: center;
+            font-weight: 700;
+            font-size: 13px;
+        }
+        .j-remove-btn {
+            margin-left: 8px;
+            background: none;
+            border: none;
+            color: #dc2626;
+            font-size: 14px;
+            cursor: pointer;
+            padding: 4px 6px;
+        }
+        .j-remove-btn:hover { opacity: 0.75; }
+
+        /* PAYMENT METHOD */
         .pay-choice {
-            border: 1px solid #d4d4d6;
-            border-radius: 6px;
+            border: 1.5px solid var(--border);
+            border-radius: 8px;
             padding: 12px;
             margin-bottom: 10px;
             cursor: pointer;
+            transition: all 0.15s;
         }
         .pay-choice.active {
-            border-color: #f68b1e;
-            background: #fff9f2;
+            border-color: var(--brand);
+            background: #fffaf5;
         }
         .pay-choice label {
             display: flex;
             align-items: center;
             gap: 10px;
             font-weight: 700;
-            font-size: 14px;
+            font-size: 13.5px;
             cursor: pointer;
         }
         .pay-input {
             width: 100%;
             margin-top: 10px;
-            padding: 9px 12px;
-            border: 1px solid #d4d4d6;
-            border-radius: 4px;
+            padding: 10px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
             font-size: 14px;
+            outline: none;
         }
+        .pay-input:focus { border-color: var(--brand); }
 
-        /* PREVIOUS ORDERS LIST */
+        /* PREVIOUS ORDERS */
         .order-row {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 12px 0;
-            border-bottom: 1px solid #f1f1f2;
-            font-size: 14px;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border);
+            font-size: 13.5px;
         }
         .order-row:last-child { border-bottom: none; }
+        .order-row > div:last-child {
+            white-space: nowrap;
+            flex-shrink: 0;
+            margin-left: 12px;
+        }
         .status-pill {
             display: inline-block;
-            padding: 3px 8px;
-            border-radius: 4px;
+            padding: 2px 8px;
+            border-radius: 999px;
             font-size: 11px;
             font-weight: 700;
             text-transform: uppercase;
             background: #fff3e6;
-            color: #f68b1e;
+            color: var(--brand);
         }
-        .status-pill.paid {
-            background: #dcfce7;
-            color: #16a34a;
-        }
+        .status-pill.paid { background: #dcfce7; color: #16a34a; }
 
-        /* RIGHT SUMMARY BOX & JUMIA ORANGE PAY BUTTON */
+        /* ORDER SUMMARY (DESKTOP SIDEBAR) */
         .j-summary {
-            background: #ffffff;
-            border-radius: 6px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
             padding: 18px;
-            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
             position: sticky;
-            top: 84px;
+            top: 76px;
         }
         .j-summary h3 {
-            font-size: 15px;
+            font-size: 14px;
             text-transform: uppercase;
-            border-bottom: 1px solid #ededed;
+            border-bottom: 1px solid var(--border);
             padding-bottom: 10px;
-            margin-bottom: 14px;
+            margin-bottom: 12px;
+        }
+        
+        .j-sum-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13.5px;
+            color: var(--muted);
+            margin-bottom: 8px;
+        }
+
+        .j-summary h3 {
+            font-size: 14px;
+            text-transform: uppercase;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 10px;
+            margin-bottom: 12px;
         }
         .j-sum-row {
             display: flex;
             justify-content: space-between;
-            font-size: 14px;
-            margin-bottom: 10px;
+            font-size: 13.5px;
+            color: var(--muted);
+            margin-bottom: 8px;
         }
         .j-sum-total {
-            display: flex;
-            justify-content: space-between;
-            font-size: 18px;
-            font-weight: 800;
-            border-top: 1px solid #ededed;
-            padding-top: 12px;
-            margin-top: 12px;
-        }
-        .j-pay-btn {
-            width: 100%;
-            margin-top: 16px;
-            background: #f68b1e;
-            color: #ffffff;
-            border: none;
-            border-radius: 6px;
-            padding: 14px;
-            font-size: 15px;
-            font-weight: 700;
-            text-transform: uppercase;
-            cursor: pointer;
-            box-shadow: 0 4px 8px rgba(246, 139, 30, 0.3);
-        }
-        .j-pay-btn:hover { background: #e07b16; }
-        .j-pay-btn:disabled {
-            background: #cccccc;
-            box-shadow: none;
-            cursor: not-allowed;
-        }
+display: flex;
+justify-content: space-between;
+font-size: 17px;
+font-weight: 800;
+border-top: 1px solid var(--border);
+padding-top: 12px;
+margin-top: 10px;
+}
+.j-pay-btn {
+width: 100%;
+margin-top: 14px;
+background: var(--brand);
+color: #ffffff;
+border: none;
+border-radius: 8px;
+padding: 13px;
+font-size: 14.5px;
+font-weight: 700;
+text-transform: uppercase;
+cursor: pointer;
+box-shadow: 0 4px 10px rgba(246, 139, 30, 0.25);
+}
+.j-pay-btn:hover { background: var(--brand-dark); }
+.j-pay-btn:disabled {
+background: #d1d5db;
+box-shadow: none;
+cursor: not-allowed;
+}
+/* COMPACT STICKY BOTTOM PAY BAR (OVERRIDES style.css) */
+@media (max-width: 860px) {
+.jumia-dash-wrap {
+padding-bottom: 130px !important;
+}
+.j-summary {
+position: fixed !important;
+bottom: 0 !important;
+left: 0 !important;
+right: 0 !important;
+top: auto !important;
+width: 100% !important;
+z-index: 200 !important;
+border-radius: 10px 10px 0 0 !important;
+border-top: 1px solid var(--border) !important;
+box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.08) !important;
+padding: 8px 14px !important;
+display: flex !important;
+align-items: center !important;
+justify-content: space-between !important;
+gap: 10px !important;
+flex-wrap: wrap !important;
+}
+.j-summary h3,
+.j-summary .j-sum-row {
+display: none !important;
+}
+.j-summary .j-sum-total {
+border-top: none !important;
+padding-top: 0 !important;
+margin-top: 0 !important;
+display: flex !important;
+flex-direction: column !important;
+font-size: 14px !important;
+line-height: 1.15 !important;
+width: auto !important;
+}
+.j-summary .j-sum-total span:first-child {
+font-size: 10px !important;
+font-weight: 600 !important;
+color: var(--muted) !important;
+text-transform: uppercase !important;
+}
+.j-summary .j-pay-btn {
+width: auto !important;
+min-width: 110px !important;
+margin-top: 0 !important;
+padding: 8px 14px !important;
+font-size: 12px !important;
+border-radius: 6px !important;
+flex-shrink: 0 !important;
+}
+#dashPayStatus {
+width: 100% !important;
+margin-top: 2px !important;
+font-size: 11.5px !important;
+}
+#dashPayStatus:empty {
+display: none !important;
+}
+}
     </style>
+
+
 </head>
 <body>
 
@@ -403,45 +608,127 @@
         </aside>
     </div>
 
-    <script>
-        const cart = JSON.parse(localStorage.getItem("electromart_cart")) || [];
+        <script>
+        const fallbackImg = "data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://w3.org' width='72' height='72'%3E%3Crect width='100%25' height='100%25' fill='%23f1f1f2'/%3E%3Ctext x='50%25' y='54%25' font-size='11' font-family='sans-serif' text-anchor='middle' fill='%2375757a'%3ENo Image%3C/text%3E%3C/svg%3E";
+
+        let cart = JSON.parse(localStorage.getItem("electromart_cart")) || [];
         const productsBox = document.getElementById("dashCartItems");
         const payBtn = document.getElementById("dashPayBtn");
-        const deliveryFee = cart.length > 0 ? 250 : 0;
 
         let subtotal = 0;
         let totalQty = 0;
 
-        if (cart.length === 0) {
-            productsBox.innerHTML = `<p style="color:#75757a; font-size:14px;">No items currently in your cart. <a href="/" style="color:#f68b1e; font-weight:700;">Browse products</a></p>`;
-            payBtn.disabled = true;
-        } else {
-            productsBox.innerHTML = cart.map(item => {
-                const lineTotal = item.price * item.quantity;
+        function getDeliveryFee() {
+            return cart.length > 0 ? 250 : 0;
+        }
+
+        function renderCartItems() {
+            subtotal = 0;
+            totalQty = 0;
+
+            if (cart.length === 0) {
+                productsBox.innerHTML = '<p style="color:#6b7280; font-size:14px;">No items currently in your cart. <a href="/" style="color:#f68b1e; font-weight:700;">Browse products</a></p>';
+                payBtn.disabled = true;
+                updateTotals();
+                return;
+            }
+
+            payBtn.disabled = false;
+
+            productsBox.innerHTML = cart.map((item, index) => {
+                const qty = Number(item.quantity);
+                const price = Number(item.price);
+                const lineTotal = price * qty;
                 subtotal += lineTotal;
-                totalQty += item.quantity;
+                totalQty += qty;
+                const imgSrc = item.image || fallbackImg;
+
                 return `
                     <div class="j-product-item">
                         <div class="j-prod-left">
-                            <img src="${item.image || '/images/default.jpg'}" alt="${item.name}" class="j-prod-img">
+                            <img src="${imgSrc}" onerror="this.onerror=null;this.src=fallbackImg;" alt="${item.name}" class="j-prod-img">
                             <div>
                                 <div class="j-prod-name">${item.name}</div>
-                                <div class="j-prod-meta">Qty: ${item.quantity} &times; KSh ${Number(item.price).toLocaleString()}</div>
+                                <div class="j-prod-meta">KSh ${price.toLocaleString()} each</div>
+                                <div class="j-qty-controls">
+                                    <button type="button" class="j-qty-btn" data-action="decrease" data-index="${index}">&minus;</button>
+                                    <span class="j-qty-val">${qty}</span>
+                                    <button type="button" class="j-qty-btn" data-action="increase" data-index="${index}">+</button>
+                                    <button type="button" class="j-remove-btn" data-action="remove" data-index="${index}">🗑 Remove</button>
+                                </div>
                             </div>
                         </div>
                         <div class="j-prod-price">KSh ${lineTotal.toLocaleString()}</div>
                     </div>
                 `;
             }).join("");
+
+            updateTotals();
         }
 
-        const grandTotal = subtotal + deliveryFee;
-        document.getElementById("dashItemCount").textContent = totalQty;
-        document.getElementById("sumQty").textContent = totalQty;
-        document.getElementById("sumSubtotal").textContent = subtotal.toLocaleString();
-        document.getElementById("sumDelivery").textContent = deliveryFee.toLocaleString();
-        document.getElementById("sumGrandTotal").textContent = grandTotal.toLocaleString();
-        document.getElementById("btnPayAmount").textContent = grandTotal.toLocaleString();
+        function updateTotals() {
+            const deliveryFee = getDeliveryFee();
+            const grandTotal = subtotal + deliveryFee;
+            document.getElementById("dashItemCount").textContent = totalQty;
+            document.getElementById("sumQty").textContent = totalQty;
+            document.getElementById("sumSubtotal").textContent = subtotal.toLocaleString();
+            document.getElementById("sumDelivery").textContent = deliveryFee.toLocaleString();
+            document.getElementById("sumGrandTotal").textContent = grandTotal.toLocaleString();
+            document.getElementById("btnPayAmount").textContent = grandTotal.toLocaleString();
+        }
+
+        // Handle +, -, and Remove clicks inside Selected Products
+        productsBox.addEventListener("click", (e) => {
+            const btn = e.target.closest("button[data-action]");
+            if (!btn) return;
+
+            const index = Number(btn.dataset.index);
+            const action = btn.dataset.action;
+
+            if (action === "increase") {
+                cart[index].quantity = Number(cart[index].quantity) + 1;
+            } else if (action === "decrease") {
+                if (Number(cart[index].quantity) > 1) {
+                    cart[index].quantity = Number(cart[index].quantity) - 1;
+                } else {
+                    cart.splice(index, 1);
+                }
+            } else if (action === "remove") {
+                cart.splice(index, 1);
+            }
+
+            localStorage.setItem("electromart_cart", JSON.stringify(cart));
+            renderCartItems();
+        });
+
+        async function loadDashboardCart() {
+            renderCartItems();
+
+            if (cart.length === 0) return;
+
+            try {
+                const res = await fetch("/api/products");
+                if (res.ok) {
+                    const data = await res.json();
+                    const dbProducts = Array.isArray(data) ? data : (data.products || []);
+                    const imageMap = {};
+                    dbProducts.forEach(p => {
+                        imageMap[String(p.id)] = p.image || p.image_url || p.img || "";
+                    });
+
+                    cart = cart.map(item => ({
+                        ...item,
+                        image: item.image || item.image_url || imageMap[String(item.id)] || ""
+                    }));
+                    localStorage.setItem("electromart_cart", JSON.stringify(cart));
+                    renderCartItems();
+                }
+            } catch (err) {
+                console.warn("Could not fetch product images:", err);
+            }
+        }
+
+        loadDashboardCart();
 
         // Toggle M-Pesa vs Card inputs
         document.querySelectorAll('input[name="dashPayMethod"]').forEach(radio => {
@@ -460,6 +747,7 @@
             const paymentMethod = document.querySelector('input[name="dashPayMethod"]:checked').value;
             const phoneNumber = document.getElementById("dashMpesaPhone").value.trim();
             const deliveryAddress = "<%= profile.street_address || '' %>";
+            const grandTotal = subtotal + getDeliveryFee();
 
             if (!deliveryAddress) {
                 statusEl.textContent = "Please click EDIT above to add your delivery address first.";
@@ -508,9 +796,6 @@
             }
         });
     </script>
+    <script src="/js/cookies.js"></script>
 </body>
 </html>
-
-
-
-

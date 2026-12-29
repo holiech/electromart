@@ -31,6 +31,12 @@ app.use(express.static(path.join(__dirname, "public")));
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 
+const setupCookies = require("./config/cookies");
+
+// Call this right after app.use(express.json()) and app.use(express.urlencoded(...))
+setupCookies(app);
+
+
 app.use(
     session({
         secret: process.env.SESSION_SECRET || "electromart_secret_key",
