@@ -9,6 +9,7 @@
 
     <link rel="manifest" href="/manifest.json">
     <meta name="theme-color" content="#f68b1e">
+    <link rel="icon" href="/images/icon-192.png">
     <link rel="apple-touch-icon" href="/images/icon-192.png">
 
 </head>
@@ -55,7 +56,6 @@
             <!-- RIGHT ACTIONS -->
             <div class="header-actions">
                 <!-- ACCOUNT DROPDOWN -->
-                <!-- ACCOUNT DROPDOWN -->
                 <div class="account-dropdown">
                     <button type="button" class="action-btn" id="accountToggle">
                         👤 <%= user ? user.username : "Account" %> ▾
@@ -76,6 +76,15 @@
                     </div>
                 </div>
 
+                <!-- DOWNLOAD APP BUTTON -->
+                <button
+                    type="button"
+                    id="downloadAppBtn"
+                    class="action-btn"
+                    style="display: none; background-color: #f68b1e; color: #fff; border-radius: 6px; font-weight: 600;"
+                >
+                    📲 Download App
+                </button>
 
                 <!-- HELP -->
                 <a href="#cartSection" class="action-btn">❓ Help</a>
@@ -183,10 +192,39 @@
     <script src="/js/main.js?v=2"></script>
     <script src="/js/cookies.js"></script>
 
-     <script>
+    <script>
         if ("serviceWorker" in navigator) {
             navigator.serviceWorker.register("/sw.js");
         }
+
+        let deferredPrompt;
+        const downloadAppBtn = document.getElementById("downloadAppBtn");
+
+        window.addEventListener("beforeinstallprompt", (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            if (downloadAppBtn) {
+                downloadAppBtn.style.display = "inline-flex";
+            }
+        });
+
+        if (downloadAppBtn) {
+            downloadAppBtn.addEventListener("click", async () => {
+                if (!deferredPrompt) return;
+                deferredPrompt.prompt();
+                const { outcome } = await deferredPrompt.userChoice;
+                deferredPrompt = null;
+                if (outcome === "accepted") {
+                    downloadAppBtn.style.display = "none";
+                }
+            });
+        }
+
+        window.addEventListener("appinstalled", () => {
+            if (downloadAppBtn) {
+                downloadAppBtn.style.display = "none";
+            }
+        });
     </script>
 
 </body>
