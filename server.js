@@ -174,36 +174,46 @@ app.get("/login", (req, res) => {
     res.render("login", { error: null });
 });
 
-app.post("/login", async (req, res) => {
-    const { email, password } = req.body;
-    try {
-        const result = await pool.query("SELECT * FROM users WHERE email = $1", [email.trim().toLowerCase()]);
-        if (result.rows.length === 0) {
-            return res.render("login", { error: "Invalid email or password." });
-        }
+app.post('/login', async (req, res) => {
+  try {
+    // Support whether your form input is named "identifier", "email", or "username"
+    const loginInput = (req.body.identifier || req.body.email || req.body.username || '').trim();
+    const { password } = req.body;
 
-        const user = result.rows[0];
-        const isMatch = await bcrypt.compare(password, user.password_hash);
-        if (!isMatch) {
-            return res.render("login", { error: "Invalid email or password." });
-        }
-
-        req.session.user = {
-            id: user.id,
-            username: user.username,
-            email: user.email,
-            role: user.role,
-            full_name: user.full_name,
-            phone_number: user.phone_number,
-            street_address: user.street_address
-        };
-
-        return res.redirect(user.role === "admin" ? "/admin" : "/");
-    } catch (error) {
-        console.error("Login error:", error.message);
-        res.render("login", { error: "Something went wrong. Try again." });
+    if (!loginInput || !password) {
+      return res.render('login', { error: 'Please enter your email or username and password.' });
     }
+
+    const result = await pool.query(
+      'SELECT * FROM users WHERE LOWER(email) = LOWER($1) OR LOWER(username) = LOWER($1)',
+      [loginInput]
+    );
+
+    if (result.rows.length === 0) {
+      return res.render('login', { error: 'Invalid email/username or password.' });
+    }
+
+    const user = result.rows[0];
+    const isMatch = await bcrypt.compare(password, user.password_hash);
+
+    if (!isMatch) {
+      return res.render('login', { error: 'Invalid email/username or password.' });
+    }
+
+    req.session.user = {
+      id: user.id,
+      username: user.username,
+      email: user.email,
+      role: user.role
+    };
+
+    res.redirect('/');
+  } catch (err) {
+    console.error('Login error:', err);
+    res.status(500).render('login', { error: 'Server error during login.' });
+  }
 });
+
 
 app.get("/logout", (req, res) => {
     req.session.destroy(() => res.redirect("/login"));

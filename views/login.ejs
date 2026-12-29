@@ -95,7 +95,14 @@
         <h2>Login to ElectroMart</h2>
         <% if (error) { %><p class="error"><%= error %></p><% } %>
         <form action="/login" method="POST">
-            <input type="email" name="email" placeholder="Email" required>
+            <input
+                type="text"
+                id="identifier"
+                name="identifier"
+                placeholder="Enter your email or username"
+                required
+            >
+
             <input type="password" name="password" placeholder="Password" required>
             <button type="submit">Login</button>
         </form>
