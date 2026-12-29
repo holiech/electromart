@@ -797,5 +797,14 @@ display: none !important;
         });
     </script>
     <script src="/js/cookies.js"></script>
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#f68b1e">
+
+     <script>
+        if ("serviceWorker" in navigator) {
+            navigator.serviceWorker.register("/sw.js");
+        }
+    </script>
+
 </body>
 </html>
