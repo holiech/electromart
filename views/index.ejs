@@ -393,11 +393,12 @@
                     <strong>Need quick assistance?</strong>
                     <p>Chat with our Nairobi support team (Mon–Sat, 8 AM – 7 PM).</p>
                 </div>
-                <a href="https://wa.me..." 
-                   target="_blank" 
-                   class="whatsapp-help-btn">
-                   Chat on WhatsApp
-                </a>
+                    <a href="#"
+                        onclick="openWhatsAppChat(event)"
+                        class="whatsapp-help-btn">
+                        Chat on WhatsApp
+                     </a>
+
             </div>
 
             <!-- Interactive FAQs -->
@@ -599,6 +600,16 @@
         function closeHelpModal() {
             document.getElementById("helpModal").classList.remove("show");
         }
+
+
+        function openWhatsAppChat(e) {
+    if (e) e.preventDefault();
+    const base = "https://" + "wa.me/";
+    const phone = "254758049779"; // ElectroMart Support Number
+    const message = encodeURIComponent("Hello ElectroMart, I need help with an order");
+    window.open(base + phone + "?text=" + message, "_blank", "noopener,noreferrer");
+}
+
 
     </script>
 </body>
