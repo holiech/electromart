@@ -1361,22 +1361,28 @@ footer {
 }
 
 /* ==========================================
-   ADD TO CART SUCCESS TOAST NOTIFICATION
+   ADD TO CART SUCCESS TOAST (TOP POSITION)
    ========================================== */
 .cart-toast {
     position: fixed;
-    top: 100px;
+    top: 50px !important;
+    bottom: auto !important;
     right: 24px;
+    height: auto !important;
+    max-height: fit-content;
+    width: auto;
+    max-width: 380px;
     background-color: #0f172a;
     color: #ffffff;
     padding: 13px 20px;
     border-radius: 10px;
     font-size: 14px;
+    line-height: 1.4;
     box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
     border-left: 4px solid #16a34a;
     z-index: 12000;
     opacity: 0;
-    transform: translateY(16px);
+    transform: translateY(-16px); /* Slides smoothly down from the top */
     pointer-events: none;
     transition: opacity 0.25s ease, transform 0.25s ease;
 }
@@ -1388,9 +1394,10 @@ footer {
 
 @media screen and (max-width: 600px) {
     .cart-toast {
+        top: 34px !important;
         left: 16px;
         right: 16px;
-        bottom: 18px;
+        max-width: none;
         text-align: center;
     }
 }
