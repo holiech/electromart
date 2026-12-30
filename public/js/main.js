@@ -51,6 +51,18 @@ document.addEventListener("DOMContentLoaded", () => {
     const checkoutButton = document.getElementById("checkoutButton");
     const checkoutMessage = document.getElementById("checkoutMessage");
 
+    // Helper: find image from page product cards if an older cart item lacks one
+    function resolveProductImage(item) {
+        if (item.image) return item.image;
+        const matchingCard = document.querySelector(`.clickable-product[data-id="${item.id}"] img`);
+        return matchingCard ? matchingCard.getAttribute("src") : "/images/icon-192.png";
+    }
+
+    function saveAndRefreshCart() {
+        localStorage.setItem("electromart_cart", JSON.stringify(cart));
+        updateCartUI();
+    }
+
     function updateCartUI() {
         if (cartCountEl) {
             const totalQty = cart.reduce((sum, item) => sum + item.quantity, 0);
@@ -59,7 +71,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (cartItemsEl && cartTotalEl) {
             if (cart.length === 0) {
-                cartItemsEl.innerHTML = "<p style='color:#75757a; margin:10px 0;'>Your cart is empty.</p>";
+                cartItemsEl.innerHTML = "<p style='color:#64748b; margin:14px 0;'>Your cart is empty.</p>";
                 cartTotalEl.textContent = "0";
                 return;
             }
@@ -68,13 +80,26 @@ document.addEventListener("DOMContentLoaded", () => {
             cartItemsEl.innerHTML = cart
                 .map((item, index) => {
                     const itemTotal = item.price * item.quantity;
+                    const imgSrc = resolveProductImage(item);
                     total += itemTotal;
+
                     return `
-                        <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid #eee;">
-                            <span><strong>${item.name}</strong> (x${item.quantity})</span>
-                            <div>
-                                <span style="margin-right:12px;">KSh ${itemTotal.toLocaleString()}</span>
-                                <button type="button" class="remove-cart-item" data-index="${index}" style="background:#dc2626; color:#fff; border:none; padding:4px 8px; border-radius:4px; cursor:pointer;">Remove</button>
+                        <div class="cart-item-row">
+                            <div class="cart-item-info">
+                                <img src="${imgSrc}" alt="${item.name}" class="cart-item-thumb">
+                                <div>
+                                    <div class="cart-item-title">${item.name}</div>
+                                    <div class="cart-item-meta">KSh ${Number(item.price).toLocaleString()} each</div>
+                                    <div class="cart-qty-controls">
+                                        <button type="button" class="qty-btn minus-qty" data-index="${index}" aria-label="Decrease quantity">−</button>
+                                        <span class="qty-value">${item.quantity}</span>
+                                        <button type="button" class="qty-btn plus-qty" data-index="${index}" aria-label="Increase quantity">+</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="cart-item-actions">
+                                <strong class="cart-item-subtotal">KSh ${itemTotal.toLocaleString()}</strong>
+                                <button type="button" class="remove-cart-item" data-index="${index}">Remove</button>
                             </div>
                         </div>
                     `;
@@ -83,12 +108,34 @@ document.addEventListener("DOMContentLoaded", () => {
 
             cartTotalEl.textContent = total.toLocaleString();
 
+            // Quantity Minus
+            document.querySelectorAll(".minus-qty").forEach((btn) => {
+                btn.addEventListener("click", () => {
+                    const idx = Number(btn.dataset.index);
+                    if (cart[idx].quantity > 1) {
+                        cart[idx].quantity -= 1;
+                    } else {
+                        cart.splice(idx, 1);
+                    }
+                    saveAndRefreshCart();
+                });
+            });
+
+            // Quantity Plus
+            document.querySelectorAll(".plus-qty").forEach((btn) => {
+                btn.addEventListener("click", () => {
+                    const idx = Number(btn.dataset.index);
+                    cart[idx].quantity += 1;
+                    saveAndRefreshCart();
+                });
+            });
+
+            // Remove Item
             document.querySelectorAll(".remove-cart-item").forEach((removeBtn) => {
                 removeBtn.addEventListener("click", () => {
                     const idx = Number(removeBtn.dataset.index);
                     cart.splice(idx, 1);
-                    localStorage.setItem("electromart_cart", JSON.stringify(cart));
-                    updateCartUI();
+                    saveAndRefreshCart();
                 });
             });
         }
@@ -110,8 +157,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 cart.push({ id, name, price, image, quantity: 1 });
             }
 
-            localStorage.setItem("electromart_cart", JSON.stringify(cart));
-            updateCartUI();
+            saveAndRefreshCart();
         });
     });
 

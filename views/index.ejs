@@ -13,69 +13,7 @@
     <link rel="apple-touch-icon" href="/images/icon-192.png">
 
     <style>
-        /* ===================================
-   ELECTROMART MOBILE IMPROVEMENTS
-   =================================== */
-
-@media (max-width: 768px) {
-
-    /* Prevent unwanted horizontal overflow */
-    html, body {
-        max-width: 100%;
-        overflow-x: hidden;
-    }
-
-    /* Improve product popup */
-    .jumia-modal-card {
-        width: 95%;
-        padding: 16px;
-        max-height: 90vh;
-        overflow-y: auto;
-    }
-
-    /* Product details in one column */
-    .jumia-grid {
-        grid-template-columns: 1fr;
-        gap: 16px;
-    }
-
-    /* Responsive product images */
-    .jumia-img-box img {
-        max-width: 100%;
-        height: auto;
-        max-height: 260px;
-    }
-
-    /* Improve product title */
-    .jumia-title {
-        font-size: 1.15rem;
-        line-height: 1.4;
-    }
-
-    /* Improve product price */
-    .jumia-price {
-        font-size: 1.35rem;
-    }
-
-    /* Make Add to Cart easier to tap */
-    .jumia-add-btn {
-        width: 100%;
-        padding: 14px;
-        font-size: 1rem;
-    }
-
-    /* Related products */
-    .jumia-related-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 10px;
-    }
-
-    /* Close button */
-    .modal-close {
-        width: 40px;
-        height: 40px;
-    }
-}
+        
         .product-image { cursor: pointer; }
         .old-price {
             color: var(--text-muted, #64748b);
@@ -184,62 +122,128 @@
     </div>
 
     <header class="main-header">
-        <div class="header-inner">
-            <a href="/" class="logo">⚡ ElectroMart</a>
+    <div class="header-inner">
 
-            <form action="/" method="GET" class="search-form">
-                <div class="search-input-wrap">
-                    <span class="search-icon">🔍</span>
-                    <input
-                        type="text"
-                        id="search"
-                        name="q"
-                        value="<%= typeof searchQuery !== 'undefined' ? searchQuery : '' %>"
-                        placeholder="Search products, brands and categories..."
-                        autocomplete="off"
-                    >
-                </div>
-                <button type="submit" class="search-btn">Search</button>
-            </form>
+        <!-- LOGO -->
+        <a href="/" class="logo">⚡ ElectroMart</a>
 
-            <div class="header-actions">
-                <div class="account-dropdown">
-                    <button type="button" class="action-btn" id="accountToggle">
-                        👤 <%= user ? user.username : "Account" %> ▾
-                    </button>
-                    <div class="dropdown-menu" id="accountMenu">
-                        <% if (user) { %>
-                            <div class="dropdown-header">Hi, <%= user.username %></div>
-                            <a href="/dashboard" class="dropdown-item">📋 My Dashboard</a>
-                            <% if (user.role === "admin") { %>
-                                <a href="/admin" class="dropdown-item admin-highlight">⚙️ Admin Dashboard</a>
-                            <% } %>
-                            <a href="#cartSection" class="dropdown-item">🛒 My Cart</a>
-                            <a href="/logout" class="dropdown-item logout-link">Logout</a>
-                        <% } else { %>
-                            <a href="/login" class="dropdown-primary-btn">Sign In</a>
-                            <a href="/register" class="dropdown-item">Create Account</a>
-                        <% } %>
-                    </div>
-                </div>
+        <!-- SEARCH -->
+        <form action="/" method="GET" class="search-form">
+            <div class="search-input-wrap">
+                <span class="search-icon">🔍</span>
 
+                <input
+                    type="text"
+                    id="search"
+                    name="q"
+                    value="<%= typeof searchQuery !== 'undefined' ? searchQuery : '' %>"
+                    placeholder="Search products, brands and categories..."
+                    autocomplete="off"
+                >
+            </div>
+
+            <button type="submit" class="search-btn">
+                Search
+            </button>
+        </form>
+
+        <!-- ACCOUNT, APP, HELP, CART -->
+        <div class="header-actions">
+
+            <!-- ACCOUNT -->
+            <div class="account-dropdown">
                 <button
                     type="button"
-                    id="downloadAppBtn"
                     class="action-btn"
-                    style="display: none; background-color: #2563eb; color: #fff; border-radius: 6px; font-weight: 600;"
+                    id="accountToggle"
+                    aria-controls="accountMenu"
+                    aria-expanded="false"
                 >
-                    <img src="/images/icon-192.png" alt="ElectroMart PWA" style="width: 20px; height: 20px; margin-right: 6px;"> Install App
+                    👤
+                    <span class="account-label">
+                        <%= user ? user.username : "Account" %>
+                    </span>
+                    <span aria-hidden="true">▾</span>
                 </button>
 
-                <a href="#cartSection" class="action-btn">❓ Help</a>
+                <div class="dropdown-menu" id="accountMenu">
 
-                <button id="cartButton" type="button" class="action-btn cart-btn">
-                    🛒 <span class="cart-badge" id="cartCount">0</span> Cart
-                </button>
+                    <% if (user) { %>
+
+                        <div class="dropdown-header">
+                            Hi, <%= user.username %>
+                        </div>
+
+                        <a href="/dashboard" class="dropdown-item">
+                            📋 My Dashboard
+                        </a>
+
+                        <% if (user.role === "admin") { %>
+                            <a href="/admin" class="dropdown-item admin-highlight">
+                                ⚙️ Admin Dashboard
+                            </a>
+                        <% } %>
+
+                        <a href="#cartSection" class="dropdown-item">
+                            🛒 My Cart
+                        </a>
+
+                        <a href="/logout" class="dropdown-item logout-link">
+                            Logout
+                        </a>
+
+                    <% } else { %>
+
+                        <a href="/login" class="dropdown-primary-btn">
+                            Sign In
+                        </a>
+
+                        <a href="/register" class="dropdown-item">
+                            Create Account
+                        </a>
+
+                    <% } %>
+                </div>
             </div>
+
+            <!-- INSTALL APP -->
+            <button
+                type="button"
+                id="downloadAppBtn"
+                class="action-btn install-app-btn"
+                style="display: none;"
+            >
+                <img
+                    src="/images/icon-192.png"
+                    alt=""
+                    width="20"
+                    height="20"
+                >
+                <span>Install App</span>
+            </button>
+
+            <!-- HELP -->
+            <button type="button" class="action-btn help-btn" onclick="openHelpModal()">
+                <span>❓</span>
+                <span>Help</span>
+            </button>
+            
+
+            <!-- CART -->
+            <button
+                type="button"
+                id="cartButton"
+                class="action-btn cart-btn"
+            >
+                🛒
+                <span class="cart-badge" id="cartCount">0</span>
+                <span class="cart-label">Cart</span>
+            </button>
+
         </div>
-    </header>
+    </div>
+    
+</header>
 
     <nav class="category-bar">
         <div class="category-inner">
@@ -374,6 +378,53 @@
         </button>
         <p id="checkoutMessage" role="status"></p>
     </section>
+     <!-- Help Center Modal (Place right before </body>) -->
+<div id="helpModal" class="help-modal-overlay" onclick="closeHelpModal(event)">
+    <div class="help-modal-card" onclick="event.stopPropagation()">
+        <div class="help-modal-header">
+            <h3>ElectroMart Help Center</h3>
+            <button type="button" class="help-close-btn" onclick="closeHelpModal()">&times;</button>
+        </div>
+
+        <div class="help-modal-body">
+            <!-- Direct Contact Banner -->
+            <div class="help-contact-box">
+                <div>
+                    <strong>Need quick assistance?</strong>
+                    <p>Chat with our Nairobi support team (Mon–Sat, 8 AM – 7 PM).</p>
+                </div>
+                <a href="https://wa.me..." 
+                   target="_blank" 
+                   class="whatsapp-help-btn">
+                   Chat on WhatsApp
+                </a>
+            </div>
+
+            <!-- Interactive FAQs -->
+            <h4 class="help-section-label">Frequently Asked Questions</h4>
+
+            <details class="help-faq-item" open>
+                <summary>How do I pay with M-Pesa?</summary>
+                <p>Enter your Safaricom number on the checkout dashboard and click <strong>Pay Now</strong>. You will receive an M-Pesa STK Push prompt on your phone—enter your PIN to complete payment.</p>
+            </details>
+
+            <details class="help-faq-item">
+                <summary>How long does delivery take?</summary>
+                <p>Orders within Nairobi &amp; environs (including Ongata Rongai, Kitengela, and Thika) arrive within <strong>24 hours</strong>. Upcountry deliveries take <strong>1–2 business days</strong> via courier.</p>
+            </details>
+
+            <details class="help-faq-item">
+                <summary>What is your return &amp; warranty policy?</summary>
+                <p>All electronics come with a manufacturer warranty. If an item arrives damaged or faulty, contact us within <strong>7 days</strong> for a free replacement or refund.</p>
+            </details>
+
+            <details class="help-faq-item">
+                <summary>How can I track my order?</summary>
+                <p>Log into your account, open <strong>My Orders</strong> from the top-right menu, and check your live order status (Pending, Paid, Shipped, or Delivered).</p>
+            </details>
+        </div>
+    </div>
+</div>
 
     <footer>
         <p>&copy; 2026 ElectroMart. All Rights Reserved.</p>
@@ -538,8 +589,18 @@
                 imageModal.classList.remove("open");
             }
         });
-    </script>
 
+
+
+        function openHelpModal() {
+            document.getElementById("helpModal").classList.add("show");
+        }
+
+        function closeHelpModal() {
+            document.getElementById("helpModal").classList.remove("show");
+        }
+
+    </script>
 </body>
 </html>
 
