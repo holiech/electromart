@@ -51,6 +51,25 @@ document.addEventListener("DOMContentLoaded", () => {
     const checkoutButton = document.getElementById("checkoutButton");
     const checkoutMessage = document.getElementById("checkoutMessage");
 
+    // Helper: Show sleek "Product added successfully" toast popup
+    function showCartToast(productName) {
+        let toast = document.getElementById("cartToast");
+        if (!toast) {
+            toast = document.createElement("div");
+            toast.id = "cartToast";
+            toast.className = "cart-toast";
+            document.body.appendChild(toast);
+        }
+
+        toast.innerHTML = `✅ <strong>${productName}</strong> added successfully!`;
+        toast.classList.add("show");
+
+        clearTimeout(toast.hideTimer);
+        toast.hideTimer = setTimeout(() => {
+            toast.classList.remove("show");
+        }, 2800);
+    }
+
     // Helper: find image from page product cards if an older cart item lacks one
     function resolveProductImage(item) {
         if (item.image) return item.image;
@@ -158,6 +177,7 @@ document.addEventListener("DOMContentLoaded", () => {
             }
 
             saveAndRefreshCart();
+            showCartToast(name);
         });
     });
 
