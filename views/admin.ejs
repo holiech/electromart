@@ -5,16 +5,105 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ElectroMart | Admin Dashboard</title>
     <link rel="stylesheet" href="/css/style.css">
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#2563eb">
     <style>
-        .admin-container { max-width: 1150px; margin: 30px auto; padding: 20px; }
-        .admin-form, .admin-table { background: #fff; padding: 20px; border-radius: 8px; margin-bottom: 30px; box-shadow: 0 2px 6px rgba(0,0,0,0.1); overflow-x: auto; }
-        .admin-form input, .admin-form textarea { display: block; width: 100%; margin-bottom: 12px; padding: 8px; }
-        table { width: 100%; border-collapse: collapse; }
-        th, td { padding: 10px; border-bottom: 1px solid #ddd; text-align: left; vertical-align: middle; font-size: 14px; }
-        td input[type="text"], td input[type="number"] { width: 100%; padding: 6px; }
-        .thumb { width: 50px; height: 50px; object-fit: cover; border-radius: 4px; display: block; margin-bottom: 4px; }
-        .btn-update { background: #2563eb; color: #fff; border: none; padding: 6px 12px; cursor: pointer; border-radius: 4px; }
-        .btn-delete { background: #dc2626; color: #fff; border: none; padding: 6px 12px; cursor: pointer; border-radius: 4px; }
+        .admin-container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 20px;
+        }
+        .admin-form, .admin-table {
+            background: var(--bg-surface, #ffffff);
+            color: var(--text-main, #0f172a);
+            border: 1px solid var(--border-color, #e2e8f0);
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            box-shadow: var(--shadow-sm, 0 2px 6px rgba(15, 23, 42, 0.08));
+            overflow-x: auto;
+        }
+        .admin-form h2, .admin-table h2 {
+            margin-bottom: 16px;
+            color: var(--text-main, #0f172a);
+        }
+        .admin-form input, .admin-form textarea {
+            display: block;
+            width: 100%;
+            margin-bottom: 12px;
+            padding: 10px;
+            background: var(--bg-muted, #f1f5f9);
+            color: var(--text-main, #0f172a);
+            border: 1px solid var(--border-color, #cbd5e1);
+            border-radius: 6px;
+        }
+        .admin-form input:focus, .admin-form textarea:focus {
+            outline: none;
+            border-color: var(--brand-primary, #2563eb);
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th {
+            background: var(--bg-muted, #f1f5f9);
+            color: var(--text-main, #0f172a);
+            font-weight: 700;
+        }
+        th, td {
+            padding: 10px;
+            border-bottom: 1px solid var(--border-color, #e2e8f0);
+            text-align: left;
+            vertical-align: middle;
+            font-size: 14px;
+            color: var(--text-main, #0f172a);
+        }
+        td input[type="text"], td input[type="number"], td textarea, td select {
+            width: 100%;
+            padding: 6px 8px;
+            background: var(--bg-muted, #f1f5f9);
+            color: var(--text-main, #0f172a);
+            border: 1px solid var(--border-color, #cbd5e1);
+            border-radius: 4px;
+        }
+        td input:focus, td textarea:focus, td select:focus {
+            outline: none;
+            border-color: var(--brand-primary, #2563eb);
+        }
+        .thumb {
+            width: 50px;
+            height: 50px;
+            object-fit: cover;
+            border-radius: 4px;
+            display: block;
+            margin-bottom: 4px;
+            background: #ffffff;
+            border: 1px solid var(--border-color, #e2e8f0);
+        }
+        .btn-update {
+            background: var(--brand-primary, #2563eb);
+            color: #ffffff;
+            border: none;
+            padding: 7px 14px;
+            cursor: pointer;
+            border-radius: 4px;
+            font-weight: 600;
+        }
+        .btn-update:hover {
+            background: var(--brand-hover, #1d4ed8);
+        }
+        .btn-delete {
+            background: #dc2626;
+            color: #ffffff;
+            border: none;
+            padding: 7px 14px;
+            cursor: pointer;
+            border-radius: 4px;
+            font-weight: 600;
+        }
+        .btn-delete:hover {
+            background: #b91c1c;
+        }
     </style>
 </head>
 <body>
@@ -43,7 +132,7 @@
                 <input type="file" id="image" name="image" accept="image/*" required>
                 
                 <input type="number" name="stock" placeholder="Stock Quantity (e.g. 15)" required>
-                <textarea name="description" placeholder="Product description..."></textarea>
+                <textarea name="description" rows="3" placeholder="Product description..."></textarea>
                 <button type="submit" class="btn-update">Add Product</button>
             </form>
         </div>
@@ -60,6 +149,7 @@
                         <th>Category</th>
                         <th>Price (KSh)</th>
                         <th>Stock</th>
+                        <th style="min-width: 220px;">Description</th>
                         <th>Actions</th>
                     </tr>
                 </thead>
@@ -80,6 +170,13 @@
                                 <td><input type="text" name="category" value="<%= product.category %>" required></td>
                                 <td><input type="number" step="0.01" name="price" value="<%= product.price %>" required></td>
                                 <td><input type="number" name="stock" value="<%= product.stock %>" required></td>
+                                <td>
+                                    <textarea
+                                        name="description"
+                                        rows="3"
+                                        placeholder="Edit product description..."
+                                    ><%= product.description || '' %></textarea>
+                                </td>
                                 <td>
                                     <div style="display: flex; gap: 6px;">
                                         <button type="submit" class="btn-update">Save</button>
@@ -144,7 +241,6 @@
                             </tr>
                         <% }) %>
                     </tbody>
-
                 </table>
             <% } %>
         </div>
@@ -152,3 +248,4 @@
     </div>
 
 </body>
+</html>

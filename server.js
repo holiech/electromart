@@ -6,20 +6,26 @@ const fs = require("fs");
 const bcrypt = require("bcrypt");
 const session = require("express-session");
 const multer = require("multer");
+const cloudinary = require("cloudinary").v2;
+const { CloudinaryStorage } = require("multer-storage-cloudinary");
 const pool = require("./config/database");
 const { requireLogin, requireAdmin } = require("./middleware/auth");
 
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-const imagesDir = path.join(__dirname, "public/images");
-if (!fs.existsSync(imagesDir)) {
-    fs.mkdirSync(imagesDir, { recursive: true });
-}
+cloudinary.config({
+    cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+    api_key: process.env.CLOUDINARY_API_KEY,
+    api_secret: process.env.CLOUDINARY_API_SECRET
+});
 
-const storage = multer.diskStorage({
-    destination: (req, file, cb) => cb(null, imagesDir),
-    filename: (req, file, cb) => cb(null, Date.now() + "-" + file.originalname.replace(/\s+/g, "-"))
+const storage = new CloudinaryStorage({
+    cloudinary: cloudinary,
+    params: {
+        folder: "electromart_products",
+        allowed_formats: ["jpg", "jpeg", "png", "webp"]
+    }
 });
 
 const upload = multer({ storage });
@@ -32,10 +38,7 @@ app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 
 const setupCookies = require("./config/cookies");
-
-// Call this right after app.use(express.json()) and app.use(express.urlencoded(...))
 setupCookies(app);
-
 
 app.use(
     session({
@@ -463,13 +466,15 @@ app.post("/admin/add", requireAdmin, upload.single("image"), async (req, res) =>
 });
 
 app.post("/admin/update", requireAdmin, upload.single("image"), async (req, res) => {
-    const { id, name, category, price, stock, existing_image } = req.body;
-    const imagePath = req.file ? `/images/${req.file.filename}` : existing_image;
+    const { id, name, category, price, stock, description, existing_image } = req.body;
+    const imagePath = req.file ? req.file.path : existing_image;
 
     try {
         await pool.query(
-            `UPDATE products SET name = $1, category = $2, price = $3, stock = $4, image = $5 WHERE id = $6`,
-            [name, category, price, stock, imagePath, id]
+            `UPDATE products 
+             SET name = $1, category = $2, price = $3, stock = $4, description = $5, image = $6 
+             WHERE id = $7`,
+            [name, category, price, stock, description || "", imagePath, id]
         );
         res.redirect("/admin");
     } catch (error) {
@@ -477,6 +482,7 @@ app.post("/admin/update", requireAdmin, upload.single("image"), async (req, res)
         res.status(500).send("Failed to update product.");
     }
 });
+
 
 app.post("/admin/delete", requireAdmin, async (req, res) => {
     const { id } = req.body;

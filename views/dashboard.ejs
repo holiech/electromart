@@ -5,15 +5,33 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>My Account &amp; Order Checkout | ElectroMart</title>
     <link rel="stylesheet" href="/css/style.css">
-                    <style>
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#2563eb">
+    <style>
         :root {
-            --brand: #f68b1e;
-            --brand-dark: #e07b16;
-            --bg: #f4f5f7;
+            --brand: #2563eb;
+            --brand-dark: #1d4ed8;
+            --brand-soft: #eff6ff;
+            --bg: #f4f6fa;
             --card: #ffffff;
-            --text: #1f2937;
-            --muted: #6b7280;
-            --border: #e5e7eb;
+            --surface-alt: #f8fafc;
+            --text: #0f172a;
+            --muted: #475569;
+            --border: #e2e8f0;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --brand: #3b82f6;
+                --brand-dark: #60a5fa;
+                --brand-soft: rgba(59, 130, 246, 0.16);
+                --bg: #0b1120;
+                --card: #1e293b;
+                --surface-alt: #0f172a;
+                --text: #f8fafc;
+                --muted: #94a3b8;
+                --border: #334155;
+            }
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -28,7 +46,7 @@
 
         /* CLEAN RESPONSIVE HEADER */
         .main-header {
-            background: #ffffff;
+            background: var(--card);
             border-bottom: 1px solid var(--border);
             position: sticky;
             top: 0;
@@ -62,15 +80,15 @@
             padding: 6px 10px !important;
             font-size: 12px !important;
             font-weight: 600 !important;
-            color: var(--text);
+            color: var(--text) !important;
             text-decoration: none;
             border-radius: 6px !important;
             border: 1px solid var(--border) !important;
-            background: #f9fafb !important;
+            background: var(--surface-alt) !important;
             white-space: nowrap !important;
             transition: background 0.15s;
         }
-        .main-header .action-btn:hover { background: #e5e7eb !important; }
+        .main-header .action-btn:hover { background: var(--brand-soft) !important; color: var(--brand) !important; }
 
         /* MAIN GRID */
         .jumia-dash-wrap {
@@ -91,7 +109,7 @@
             background: var(--card);
             border: 1px solid var(--border);
             border-radius: 10px;
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
             margin-bottom: 16px;
             overflow: hidden;
         }
@@ -105,7 +123,8 @@
             font-weight: 700;
             font-size: 13.5px;
             letter-spacing: 0.2px;
-            background: #fafafa;
+            background: var(--surface-alt);
+            color: var(--text);
         }
         .j-badge-ok {
             display: inline-flex;
@@ -114,7 +133,7 @@
             width: 18px;
             height: 18px;
             border-radius: 50%;
-            background: #dcfce7;
+            background: rgba(22, 163, 74, 0.16);
             color: #16a34a;
             font-size: 11px;
             margin-right: 4px;
@@ -142,7 +161,7 @@
             width: 46px;
             height: 46px;
             border-radius: 50%;
-            background: #fff3e6;
+            background: var(--brand-soft);
             color: var(--brand);
             font-size: 19px;
             font-weight: 800;
@@ -162,7 +181,7 @@
             .profile-grid { grid-template-columns: 1fr; }
         }
         .info-box {
-            background: #f9fafb;
+            background: var(--surface-alt);
             border: 1px solid var(--border);
             border-radius: 8px;
             padding: 10px 12px;
@@ -202,13 +221,14 @@
             object-fit: cover;
             border-radius: 8px;
             border: 1px solid var(--border);
-            background: #f9fafb;
+            background: #ffffff;
             flex-shrink: 0;
         }
         .j-prod-name {
             font-weight: 600;
             font-size: 14px;
             margin-bottom: 3px;
+            color: var(--text);
         }
         .j-prod-meta { font-size: 12.5px; color: var(--muted); }
         .j-prod-price {
@@ -218,7 +238,7 @@
             white-space: nowrap;
         }
 
-        /* QUANTITY & REMOVE CONTROLS */
+                /* QUANTITY & REMOVE CONTROLS */
         .j-qty-controls {
             display: flex;
             align-items: center;
@@ -229,7 +249,7 @@
             width: 26px;
             height: 26px;
             border: 1px solid var(--border);
-            background: #f9fafb;
+            background: var(--surface-alt);
             color: var(--text);
             border-radius: 5px;
             font-weight: 700;
@@ -248,12 +268,13 @@
             text-align: center;
             font-weight: 700;
             font-size: 13px;
+            color: var(--text);
         }
         .j-remove-btn {
             margin-left: 8px;
             background: none;
             border: none;
-            color: #dc2626;
+            color: #ef4444;
             font-size: 14px;
             cursor: pointer;
             padding: 4px 6px;
@@ -271,7 +292,7 @@
         }
         .pay-choice.active {
             border-color: var(--brand);
-            background: #fffaf5;
+            background: var(--brand-soft);
         }
         .pay-choice label {
             display: flex;
@@ -280,12 +301,15 @@
             font-weight: 700;
             font-size: 13.5px;
             cursor: pointer;
+            color: var(--text);
         }
         .pay-input {
             width: 100%;
             margin-top: 10px;
             padding: 10px 12px;
-            border: 1px solid #d1d5db;
+            background: var(--surface-alt);
+            color: var(--text);
+            border: 1px solid var(--border);
             border-radius: 6px;
             font-size: 14px;
             outline: none;
@@ -314,10 +338,10 @@
             font-size: 11px;
             font-weight: 700;
             text-transform: uppercase;
-            background: #fff3e6;
+            background: var(--brand-soft);
             color: var(--brand);
         }
-        .status-pill.paid { background: #dcfce7; color: #16a34a; }
+        .status-pill.paid { background: rgba(22, 163, 74, 0.16); color: #16a34a; }
 
         /* ORDER SUMMARY (DESKTOP SIDEBAR) */
         .j-summary {
@@ -325,7 +349,7 @@
             border: 1px solid var(--border);
             border-radius: 10px;
             padding: 18px;
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
             position: sticky;
             top: 76px;
         }
@@ -335,22 +359,7 @@
             border-bottom: 1px solid var(--border);
             padding-bottom: 10px;
             margin-bottom: 12px;
-        }
-        
-        .j-sum-row {
-            display: flex;
-            justify-content: space-between;
-            font-size: 13.5px;
-            color: var(--muted);
-            margin-bottom: 8px;
-        }
-
-        .j-summary h3 {
-            font-size: 14px;
-            text-transform: uppercase;
-            border-bottom: 1px solid var(--border);
-            padding-bottom: 10px;
-            margin-bottom: 12px;
+            color: var(--text);
         }
         .j-sum-row {
             display: flex;
@@ -360,99 +369,102 @@
             margin-bottom: 8px;
         }
         .j-sum-total {
-display: flex;
-justify-content: space-between;
-font-size: 17px;
-font-weight: 800;
-border-top: 1px solid var(--border);
-padding-top: 12px;
-margin-top: 10px;
-}
-.j-pay-btn {
-width: 100%;
-margin-top: 14px;
-background: var(--brand);
-color: #ffffff;
-border: none;
-border-radius: 8px;
-padding: 13px;
-font-size: 14.5px;
-font-weight: 700;
-text-transform: uppercase;
-cursor: pointer;
-box-shadow: 0 4px 10px rgba(246, 139, 30, 0.25);
-}
-.j-pay-btn:hover { background: var(--brand-dark); }
-.j-pay-btn:disabled {
-background: #d1d5db;
-box-shadow: none;
-cursor: not-allowed;
-}
-/* COMPACT STICKY BOTTOM PAY BAR (OVERRIDES style.css) */
-@media (max-width: 860px) {
-.jumia-dash-wrap {
-padding-bottom: 130px !important;
-}
-.j-summary {
-position: fixed !important;
-bottom: 0 !important;
-left: 0 !important;
-right: 0 !important;
-top: auto !important;
-width: 100% !important;
-z-index: 200 !important;
-border-radius: 10px 10px 0 0 !important;
-border-top: 1px solid var(--border) !important;
-box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.08) !important;
-padding: 8px 14px !important;
-display: flex !important;
-align-items: center !important;
-justify-content: space-between !important;
-gap: 10px !important;
-flex-wrap: wrap !important;
-}
-.j-summary h3,
-.j-summary .j-sum-row {
-display: none !important;
-}
-.j-summary .j-sum-total {
-border-top: none !important;
-padding-top: 0 !important;
-margin-top: 0 !important;
-display: flex !important;
-flex-direction: column !important;
-font-size: 14px !important;
-line-height: 1.15 !important;
-width: auto !important;
-}
-.j-summary .j-sum-total span:first-child {
-font-size: 10px !important;
-font-weight: 600 !important;
-color: var(--muted) !important;
-text-transform: uppercase !important;
-}
-.j-summary .j-pay-btn {
-width: auto !important;
-min-width: 110px !important;
-margin-top: 0 !important;
-padding: 8px 14px !important;
-font-size: 12px !important;
-border-radius: 6px !important;
-flex-shrink: 0 !important;
-}
-#dashPayStatus {
-width: 100% !important;
-margin-top: 2px !important;
-font-size: 11.5px !important;
-}
-#dashPayStatus:empty {
-display: none !important;
-}
-}
+            display: flex;
+            justify-content: space-between;
+            font-size: 17px;
+            font-weight: 800;
+            border-top: 1px solid var(--border);
+            padding-top: 12px;
+            margin-top: 10px;
+            color: var(--text);
+        }
+        .j-pay-btn {
+            width: 100%;
+            margin-top: 14px;
+            background: var(--brand);
+            color: #ffffff;
+            border: none;
+            border-radius: 8px;
+            padding: 13px;
+            font-size: 14.5px;
+            font-weight: 700;
+            text-transform: uppercase;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(37, 99, 235, 0.25);
+        }
+        .j-pay-btn:hover { background: var(--brand-dark); }
+        .j-pay-btn:disabled {
+            background: var(--border);
+            color: var(--muted);
+            box-shadow: none;
+            cursor: not-allowed;
+        }
+
+        /* COMPACT STICKY BOTTOM PAY BAR (OVERRIDES style.css) */
+        @media (max-width: 860px) {
+            .jumia-dash-wrap {
+                padding-bottom: 130px !important;
+            }
+            .j-summary {
+                position: fixed !important;
+                bottom: 0 !important;
+                left: 0 !important;
+                right: 0 !important;
+                top: auto !important;
+                width: 100% !important;
+                z-index: 200 !important;
+                border-radius: 10px 10px 0 0 !important;
+                border-top: 1px solid var(--border) !important;
+                box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.15) !important;
+                padding: 8px 14px !important;
+                display: flex !important;
+                align-items: center !important;
+                justify-content: space-between !important;
+                gap: 10px !important;
+                flex-wrap: wrap !important;
+            }
+            .j-summary h3,
+            .j-summary .j-sum-row {
+                display: none !important;
+            }
+            .j-summary .j-sum-total {
+                border-top: none !important;
+                padding-top: 0 !important;
+                margin-top: 0 !important;
+                display: flex !important;
+                flex-direction: column !important;
+                font-size: 14px !important;
+                line-height: 1.15 !important;
+                width: auto !important;
+            }
+            .j-summary .j-sum-total span:first-child {
+                font-size: 10px !important;
+                font-weight: 600 !important;
+                color: var(--muted) !important;
+                text-transform: uppercase !important;
+            }
+            .j-summary .j-pay-btn {
+                width: auto !important;
+                min-width: 110px !important;
+                margin-top: 0 !important;
+                padding: 8px 14px !important;
+                font-size: 12px !important;
+                border-radius: 6px !important;
+                flex-shrink: 0 !important;
+            }
+            #dashPayStatus {
+                width: 100% !important;
+                margin-top: 2px !important;
+                font-size: 11.5px !important;
+            }
+            #dashPayStatus:empty {
+                display: none !important;
+            }
+        }
     </style>
-
-
 </head>
+
+
 <body>
 
     <!-- JUMIA-STYLE HEADER -->
