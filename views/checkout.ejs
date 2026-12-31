@@ -218,7 +218,11 @@
 
                 <div class="amz-step-body">
                     <h3>Enter a shipping address</h3>
-                    <form action="/save-address" method="POST">
+                    
+                    <!-- Error message banner -->
+                    <div id="formError" style="display: none; color: #b12704; background: #fcf4f4; border: 1px solid #d00; padding: 10px; margin-bottom: 12px; border-radius: 4px; font-size: 14px;"></div>
+
+                    <form id="addressForm" action="/save-address" method="POST">
                         <div class="amz-field">
                             <label for="fullName">Full name (First and Last name)</label>
                             <input
@@ -236,7 +240,8 @@
                                 name="contactPhone"
                                 id="contactPhone"
                                 value="<%= user.phone_number || '' %>"
-                                placeholder="e.g. 0712345678"
+                                placeholder="e.g. 0712345678 or 0112345678"
+                                maxlength="12"
                                 required
                             >
                         </div>
@@ -247,20 +252,22 @@
                                 name="streetAddress"
                                 id="streetAddress"
                                 value="<%= user.street_address || '' %>"
-                                placeholder="e.g. Nkaimoronya, Nairobi"
+                                placeholder="e.g. Nkaimoronya, Sunrise Court, House 4"
+                                minlength="10"
                                 required
                             >
                         </div>
-                        <button type="submit" class="amz-btn">Send Address</button>
+                        <button type="submit" class="amz-btn">Save Address & Continue</button>
                     </form>
                 </div>
             </div>
-
+        </div>
+    </div>
             <!-- STEP 2 PREVIEW (COMPLETED ON /dashboard) -->
             <div class="amz-step locked">
                 <div class="amz-step-title"><span>2</span> <span>Review &amp; Pay on Your Dashboard</span></div>
                 <p style="margin-left: 28px; margin-top: 6px; font-size: 13px; color: #565959;">
-                    Click <strong>Send Address</strong> above to save your delivery details and proceed to your dashboard to review items and pay.
+                    Click <strong>Save Address & Continue</strong> above to save your delivery details and proceed to your dashboard to review items and pay.
                 </p>
             </div>
         </div>
@@ -311,7 +318,45 @@
         document.getElementById("sideSubtotal").textContent = subtotal.toLocaleString();
         document.getElementById("sideShipping").textContent = shipping.toLocaleString();
         document.getElementById("sideTotal").textContent = (subtotal + shipping).toLocaleString();
-    </script>
+
+        document.getElementById('addressForm').addEventListener('submit', function(e) {
+        const errorBox = document.getElementById('formError');
+        const phoneInput = document.getElementById('contactPhone');
+        const addressInput = document.getElementById('streetAddress');
+
+        // 1. Clean spaces/dashes and validate 10-digit Kenyan phone (07XX or 01XX)
+        const cleanPhone = phoneInput.value.replace(/[\s\-()]/g, '');
+        const kenyanPhoneRegex = /^(07|01)\d{8}$/;
+
+        if (!kenyanPhoneRegex.test(cleanPhone)) {
+            e.preventDefault();
+            errorBox.textContent = 'Phone number must be 10 digits starting with 07 or 01 (e.g., 0712345678).';
+            errorBox.style.display = 'block';
+            phoneInput.focus();
+            return;
+        }
+
+        // 2. Validate specific address (min 10 chars, not just a city/country/town name, min 2 words)
+        const cleanAddress = addressInput.value.trim();
+        const genericNames = [
+            'kenya', 'nairobi', 'mombasa', 'kisumu', 'nakuru', 'eldoret',
+            'karen', 'westlands', 'kilimani', 'rongai', 'ongata rongai', 'nkaimoronya', 'kitengela', 'kiambu', 'thika'
+        ];
+        const words = cleanAddress.split(/\s+/).filter(Boolean);
+
+        if (cleanAddress.length < 10 || words.length < 2 || genericNames.includes(cleanAddress.toLowerCase())) {
+            e.preventDefault();
+            errorBox.textContent = 'Enter a specific delivery address with estate/building and area (at least 10 characters, e.g., "Nkaimoronya, Sunrise Court, Hse 4").';
+            errorBox.style.display = 'block';
+            addressInput.focus();
+            return;
+        }
+
+        // Normalize phone input before submitting so database stores clean 10 digits
+        phoneInput.value = cleanPhone;
+        errorBox.style.display = 'none';
+    });
+</script>
 
 </body>
 </html>

@@ -87,16 +87,18 @@ textarea {
 }
 
 /* ==========================================
-   TOP UTILITY BAR
+   ELECTROMART PROFESSIONAL DELIVERY BAR
 ========================================== */
 
+/* TOP DELIVERY BAR */
 .top-strip {
     background: var(--bg-muted);
     border-top: 3px solid var(--brand-primary);
+    padding: 8px 0;
     font-size: 12px;
-    padding: 6px 0;
 }
 
+/* SHARED CONTAINER LAYOUT */
 .top-strip-inner,
 .header-inner,
 .category-inner {
@@ -109,12 +111,41 @@ textarea {
     justify-content: space-between;
 }
 
+/* DELIVERY BAR CONTENT */
+.top-strip-inner {
+    gap: 12px;
+}
+
+/* FREE DELIVERY TEXT */
+.delivery-promo {
+    color: var(--brand-primary);
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+/* PAYMENT AND DELIVERY INFORMATION */
+.delivery-info {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+/* ADMIN LINK */
 .sell-link {
     color: var(--brand-primary);
     font-weight: 600;
     text-decoration: none;
 }
 
+.sell-link:hover {
+    text-decoration: underline;
+}
+
+/* TOP BRANDS */
 .top-brands {
     display: flex;
     gap: 14px;
@@ -122,6 +153,67 @@ textarea {
     font-weight: 600;
 }
 
+/* ==========================================
+   MOBILE DELIVERY BAR
+========================================== */
+
+@media screen and (max-width: 768px) {
+
+    .top-strip {
+        padding: 7px 0;
+    }
+
+    .top-strip-inner {
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+
+        gap: 5px;
+        padding: 0 12px;
+
+        text-align: center;
+    }
+
+    .delivery-promo {
+        font-size: 12px;
+        white-space: normal;
+        line-height: 1.4;
+    }
+
+    .delivery-info {
+        justify-content: center;
+        flex-wrap: wrap;
+
+        gap: 8px;
+        font-size: 11px;
+        line-height: 1.4;
+    }
+
+    .sell-link {
+        font-size: 12px;
+        text-align: center;
+    }
+
+    .top-brands {
+        display: none;
+    }
+}
+
+/* ==========================================
+   EXTRA SMALL PHONES
+========================================== */
+
+@media screen and (max-width: 380px) {
+
+    .delivery-promo {
+        font-size: 11px;
+    }
+
+    .delivery-info {
+        font-size: 10px;
+        gap: 6px;
+    }
+}
 /* ==========================================
    MAIN HEADER
 ========================================== */
@@ -1401,3 +1493,273 @@ footer {
         text-align: center;
     }
 }
+
+
+
+
+
+/* ==========================================
+   SLIDE-OVER SHOPPING CART DRAWER
+   ========================================== */
+.cart-drawer-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    z-index: 11000;
+    justify-content: flex-end;
+}
+
+.cart-drawer-overlay.open {
+    display: flex;
+}
+
+.cart-drawer {
+    width: 100%;
+    max-width: 420px;
+    height: 100%;
+    background: #ffffff;
+    display: flex;
+    flex-direction: column;
+    box-shadow: -8px 0 28px rgba(15, 23, 42, 0.2);
+}
+
+.cart-drawer-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 18px 20px;
+    border-bottom: 1px solid #e2e8f0;
+    background: #f8fafc;
+}
+
+.cart-drawer-header h2 {
+    font-size: 18px;
+    font-weight: 800;
+    color: #0f172a;
+    margin: 0;
+}
+
+.cart-close-btn {
+    background: #e2e8f0;
+    border: none;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    font-size: 22px;
+    color: #0f172a;
+    cursor: pointer;
+}
+
+.cart-drawer-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px 20px;
+}
+
+.cart-item-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 0;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.cart-item-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.cart-item-thumb {
+    width: 54px;
+    height: 54px;
+    object-fit: contain;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 4px;
+}
+
+.cart-item-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+}
+
+.remove-cart-item {
+    background: #fef2f2;
+    color: #dc2626;
+    border: 1px solid #fecaca;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.cart-drawer-footer {
+    padding: 16px 20px 22px;
+    border-top: 1px solid #e2e8f0;
+    background: #f8fafc;
+}
+
+.cart-total-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 18px;
+    margin-bottom: 14px;
+}
+
+#checkoutButton {
+    width: 100%;
+    min-height: 48px;
+    background: #16a34a;
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+
+
+/* ==========================================
+   CART DRAWER MOBILE ALIGNMENT & SAFE PADDING
+   ========================================== */
+.cart-item-row {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: flex-start !important;
+    justify-content: space-between !important;
+    gap: 12px;
+    padding: 14px 0;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.cart-item-info {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    flex: 1;
+    min-width: 0;
+}
+
+.cart-item-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+    flex-shrink: 0;
+    width: auto !important;
+    padding-left: 0 !important;
+}
+
+.cart-drawer-footer {
+    padding: 16px 20px max(24px, env(safe-area-inset-bottom)) !important;
+    border-top: 1px solid #e2e8f0;
+    background: #f8fafc;
+}
+
+
+
+
+/* ==========================================
+   JUMIA-STYLE FIXED BOTTOM NAV ON MOBILE
+   ========================================== */
+@media screen and (max-width: 600px) {
+    /* Add bottom padding to body so footer isn't hidden behind the bottom bar */
+    body {
+        padding-bottom: 68px;
+    }
+
+    /* Keep top header ultra-clean with just Logo + Search Bar */
+    .header-inner {
+        display: flex !important;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+        padding: 4px 12px;
+    }
+
+    /* Pin Account, Help, and Cart to the bottom of the phone screen */
+    .header-actions {
+        position: fixed !important;
+        bottom: 0 !important;
+        left: 0 !important;
+        right: 0 !important;
+        width: 100% !important;
+        background: #ffffff !important;
+        border-top: 1px solid #e2e8f0 !important;
+        box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.08) !important;
+        z-index: 9500 !important;
+        display: flex !important;
+        justify-content: space-around !important;
+        align-items: center !important;
+        padding: 6px 8px max(8px, env(safe-area-inset-bottom)) !important;
+        margin: 0 !important;
+    }
+
+    /* Stack icon above label like Jumia / native mobile apps */
+    .header-actions .action-btn {
+        flex: 1;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: center !important;
+        font-size: 18px !important;
+        gap: 2px !important;
+        padding: 4px !important;
+        min-height: 46px;
+        color: #0f172a !important;
+    }
+
+    .account-label,
+    .cart-label,
+    .help-btn span:last-child {
+        display: block !important;
+        font-size: 11px !important;
+        font-weight: 700 !important;
+        line-height: 1.2;
+    }
+
+    /* Hide tiny dropdown arrow on mobile bottom tab */
+    #accountToggle span[aria-hidden="true"] {
+        display: none !important;
+    }
+
+    /* Position blue cart count badge neatly on top-right of cart icon */
+    .cart-btn {
+        position: relative !important;
+    }
+
+    .cart-badge {
+        position: absolute !important;
+        top: 2px !important;
+        right: calc(50% - 20px) !important;
+        font-size: 10px !important;
+        padding: 2px 6px !important;
+    }
+
+    /* Make Account Dropdown pop UPWARD above the bottom bar */
+    .account-dropdown {
+        position: static !important;
+        flex: 1;
+        display: flex;
+    }
+
+    .account-dropdown .dropdown-menu {
+        position: fixed !important;
+        top: auto !important;
+        bottom: 64px !important;
+        left: 12px !important;
+        right: 12px !important;
+        width: auto !important;
+        box-shadow: 0 -8px 24px rgba(15, 23, 42, 0.16) !important;
+        z-index: 9600 !important;
+    }
+}
+

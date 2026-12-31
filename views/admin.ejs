@@ -7,136 +7,247 @@
     <link rel="stylesheet" href="/css/style.css">
     <link rel="manifest" href="/manifest.json">
     <meta name="theme-color" content="#2563eb">
-    <style>
-        .admin-container {
-            max-width: 1200px;
-            margin: 30px auto;
-            padding: 0 16px;
-        }
-        .admin-form, .admin-table {
-            background: var(--bg-surface, #ffffff);
-            color: var(--text-main, #0f172a);
-            border: 1px solid var(--border-color, #e2e8f0);
-            padding: 24px;
-            border-radius: 10px;
-            margin-bottom: 30px;
-            box-shadow: var(--shadow-sm, 0 2px 6px rgba(15, 23, 42, 0.06));
-            overflow-x: auto;
-        }
-        .admin-form h2, .admin-table h2 {
-            margin-bottom: 18px;
-            font-size: 20px;
-            color: var(--text-main, #0f172a);
-        }
-        .admin-form input, .admin-form textarea, .admin-form select {
-            display: block;
-            width: 100%;
-            margin-bottom: 14px;
-            padding: 10px 12px;
-            background: var(--bg-muted, #f8fafc);
-            color: var(--text-main, #0f172a);
-            border: 1px solid #cbd5e1;
-            border-radius: 6px;
-            font-size: 14px;
-            transition: all 0.15s ease;
-        }
-        .admin-form input:focus, .admin-form textarea:focus, .admin-form select:focus {
-            outline: none;
-            background: var(--bg-surface, #ffffff);
-            border-color: var(--brand-primary, #2563eb);
-            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
-        }
-        table {
-            width: 100%;
-            min-width: 880px; /* Prevents columns from squishing on smaller viewports */
-            border-collapse: collapse;
-        }
-        th {
-            background: var(--bg-muted, #f8fafc);
-            color: var(--text-muted, #475569);
-            font-size: 12px;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 0.04em;
-            white-space: nowrap;
-        }
-        th, td {
-            padding: 12px 10px;
-            border-bottom: 1px solid var(--border-color, #e2e8f0);
-            text-align: left;
-            vertical-align: middle;
-            font-size: 14px;
-            color: var(--text-main, #0f172a);
-        }
-        tbody tr:hover td {
-            background-color: var(--bg-muted, #f8fafc);
-        }
-        td input[type="text"], td input[type="number"], td textarea, td select {
-            width: 100%;
-            min-width: 85px;
-            padding: 8px 10px;
-            background: var(--bg-muted, #f8fafc);
-            color: var(--text-main, #0f172a);
-            border: 1px solid #cbd5e1;
-            border-radius: 6px;
-            font-size: 14px;
-            transition: all 0.15s ease;
-        }
-        td textarea {
-            min-width: 180px;
-            min-height: 44px;
-            resize: vertical; /* Stops horizontal dragging from breaking table columns */
-        }
-        td input:focus, td textarea:focus, td select:focus {
-            outline: none;
-            background: var(--bg-surface, #ffffff);
-            border-color: var(--brand-primary, #2563eb);
-            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
-        }
-        /* Keep Update & Delete buttons aligned and never clipped */
-        td:last-child {
-            white-space: nowrap;
-        }
-        .thumb {
-            width: 50px;
-            height: 50px;
-            object-fit: cover;
-            border-radius: 6px;
-            display: block;
-            margin-bottom: 6px;
-            background: #ffffff;
-            border: 1px solid var(--border-color, #e2e8f0);
-        }
-        .btn-update, .btn-delete {
-            color: #ffffff;
-            border: none;
-            padding: 8px 14px;
-            cursor: pointer;
-            border-radius: 6px;
-            font-size: 13px;
-            font-weight: 600;
-            transition: background-color 0.15s ease;
-        }
-        .btn-update {
-            background: var(--brand-primary, #2563eb);
-            margin-right: 6px;
-        }
-        .btn-update:hover {
-            background: var(--brand-hover, #1d4ed8);
-        }
-        .btn-delete {
-            background: #dc2626;
-        }
-        .btn-delete:hover {
-            background: #b91c1c;
-        }
-        @media (prefers-color-scheme: dark) {
-            .admin-form input, .admin-form textarea, .admin-form select,
-            td input[type="text"], td input[type="number"], td textarea, td select {
-                border-color: #475569;
+        <style>
+            .admin-container {
+                max-width: 1200px;
+                margin: 30px auto;
+                padding: 0 16px;
             }
-        }
-    </style>
+            .admin-form, .admin-table {
+                background: var(--bg-surface, #ffffff);
+                color: var(--text-main, #0f172a);
+                border: 1px solid var(--border-color, #e2e8f0);
+                padding: 24px;
+                border-radius: 10px;
+                margin-bottom: 30px;
+                box-shadow: var(--shadow-sm, 0 2px 6px rgba(15, 23, 42, 0.06));
+                overflow-x: auto;
+            }
+            .admin-form h2, .admin-table h2 {
+                margin-bottom: 18px;
+                font-size: 20px;
+                color: var(--text-main, #0f172a);
+            }
+            .admin-form input, .admin-form textarea, .admin-form select {
+                display: block;
+                width: 100%;
+                margin-bottom: 14px;
+                padding: 10px 12px;
+                background: var(--bg-muted, #f8fafc);
+                color: var(--text-main, #0f172a);
+                border: 1px solid #cbd5e1;
+                border-radius: 6px;
+                font-size: 14px;
+                transition: all 0.15s ease;
+            }
+            .admin-form input:focus, .admin-form textarea:focus, .admin-form select:focus {
+                outline: none;
+                background: var(--bg-surface, #ffffff);
+                border-color: var(--brand-primary, #2563eb);
+                box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+            }
+            table {
+                width: 100%;
+                min-width: 880px;
+                border-collapse: collapse;
+            }
+            th {
+                background: var(--bg-muted, #f8fafc);
+                color: var(--text-muted, #475569);
+                font-size: 12px;
+                font-weight: 700;
+                text-transform: uppercase;
+                letter-spacing: 0.04em;
+                white-space: nowrap;
+            }
+            th, td {
+                padding: 12px 10px;
+                border-bottom: 1px solid var(--border-color, #e2e8f0);
+                text-align: left;
+                vertical-align: middle;
+                font-size: 14px;
+                color: var(--text-main, #0f172a);
+            }
+            tbody tr:hover td {
+                background-color: var(--bg-muted, #f8fafc);
+            }
+            td input[type="text"], td input[type="number"], td textarea, td select {
+                width: 100%;
+                min-width: 95px;
+                padding: 8px 10px;
+                background: var(--bg-muted, #f8fafc);
+                color: var(--text-main, #0f172a);
+                border: 1px solid #cbd5e1;
+                border-radius: 6px;
+                font-size: 14px;
+                transition: all 0.15s ease;
+            }
+            td textarea {
+                min-width: 180px;
+                min-height: 44px;
+                resize: vertical;
+            }
+            td input:focus, td textarea:focus, td select:focus {
+                outline: none;
+                background: var(--bg-surface, #ffffff);
+                border-color: var(--brand-primary, #2563eb);
+                box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+            }
+            td:last-child {
+                white-space: nowrap;
+            }
+            .thumb {
+                width: 50px;
+                height: 50px;
+                object-fit: cover;
+                border-radius: 6px;
+                display: block;
+                margin-bottom: 6px;
+                background: #ffffff;
+                border: 1px solid var(--border-color, #e2e8f0);
+            }
+
+            /* Compact "Change Photo" Button */
+            .img-edit-wrap {
+                display: flex;
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 6px;
+            }
+            .file-upload-btn {
+                display: inline-block;
+                background: #eff6ff;
+                color: #2563eb;
+                border: 1px solid #bfdbfe;
+                padding: 5px 10px;
+                border-radius: 6px;
+                font-size: 12px;
+                font-weight: 700;
+                cursor: pointer;
+                white-space: nowrap;
+            }
+            .file-upload-btn:hover {
+                background: #dbeafe;
+            }
+            .mobile-label {
+                display: none;
+                font-size: 11px;
+                font-weight: 700;
+                text-transform: uppercase;
+                letter-spacing: 0.04em;
+                color: #64748b;
+                margin-bottom: 4px;
+            }
+            .action-btn-group {
+                display: flex;
+                gap: 8px;
+            }
+
+            .btn-update, .btn-delete {
+                color: #ffffff;
+                border: none;
+                padding: 8px 14px;
+                cursor: pointer;
+                border-radius: 6px;
+                font-size: 13px;
+                font-weight: 600;
+                transition: background-color 0.15s ease;
+            }
+            .btn-update {
+                background: var(--brand-primary, #2563eb);
+                margin-right: 6px;
+            }
+            .btn-update:hover {
+                background: var(--brand-hover, #1d4ed8);
+            }
+            .btn-delete {
+                background: #dc2626;
+            }
+            .btn-delete:hover {
+                background: #b91c1c;
+            }
+
+            /* ==========================================
+            MOBILE ADMIN: HEADER & STACKED PRODUCT CARDS
+            ========================================== */
+            @media screen and (max-width: 768px) {
+                body {
+                    padding-bottom: 24px !important;
+                }
+                .header-actions {
+                    position: static !important;
+                    width: auto !important;
+                    border: none !important;
+                    box-shadow: none !important;
+                    padding: 0 !important;
+                    background: transparent !important;
+                    gap: 12px !important;
+                }
+                .header-actions .action-btn {
+                    flex-direction: row !important;
+                    font-size: 14px !important;
+                    min-height: auto !important;
+                }
+                .admin-table {
+                    padding: 16px;
+                }
+
+                /* Convert Manage Products table into stacked mobile cards */
+                .products-admin-table table {
+                    min-width: 0 !important;
+                    display: block;
+                }
+                .products-admin-table thead {
+                    display: none;
+                }
+                .products-admin-table tbody {
+                    display: flex;
+                    flex-direction: column;
+                    gap: 16px;
+                }
+                .products-admin-table tr {
+                    display: flex;
+                    flex-direction: column;
+                    background: #f8fafc;
+                    border: 1px solid #cbd5e1;
+                    border-radius: 10px;
+                    padding: 14px;
+                }
+                .products-admin-table td {
+                    display: block;
+                    width: 100%;
+                    padding: 6px 0;
+                    border-bottom: none;
+                }
+                .mobile-label {
+                    display: block;
+                }
+                .img-edit-wrap {
+                    flex-direction: row;
+                    align-items: center;
+                    gap: 12px;
+                }
+                .thumb {
+                    width: 60px;
+                    height: 60px;
+                    margin-bottom: 0;
+                }
+                .action-btn-group {
+                    margin-top: 8px;
+                    padding-top: 12px;
+                    border-top: 1px solid #e2e8f0;
+                }
+                .action-btn-group .btn-update {
+                    flex: 1;
+                    padding: 10px;
+                    margin-right: 0;
+                }
+                .action-btn-group .btn-delete {
+                    padding: 10px 16px;
+                }
+            }
+        </style>
+
 </head>
 
 <body>
@@ -151,27 +262,43 @@
         </div>
     </header>
 
+    <!-- SHARED CATEGORY OPTIONS (Dropdown + Type Custom Category) -->
+    <datalist id="categoryOptions">
+        <option value="Phones">Phones &amp; Tablets</option>
+        <option value="Laptops">Laptops &amp; Computing</option>
+        <option value="TVs">TVs &amp; Home Theater</option>
+        <option value="Audio">Audio &amp; Headphones</option>
+        <option value="Smartwatches">Smartwatches &amp; Wearables</option>
+        <option value="Gaming">Gaming &amp; Consoles</option>
+        <option value="Cameras">Cameras &amp; Drones</option>
+        <option value="Networking">Networking &amp; Wi-Fi Routers</option>
+        <option value="Storage">Storage &amp; Memory Drives</option>
+        <option value="Accessories">Chargers, Cables &amp; Accessories</option>
+        <option value="Clothing">Clothing &amp; Fashion</option>
+    </datalist>
+
     <div class="admin-container">
 
         <!-- ADD NEW PRODUCT -->
         <div class="admin-form">
             <h2>Add New Product</h2>
             <form action="/admin/add" method="POST" enctype="multipart/form-data">
-                <input type="text" name="name" placeholder="Product Name (e.g. Gaming Mouse)" required>
-                <input type="text" name="category" placeholder="Category (e.g. Accessories)" required>
-                <input type="number" step="0.01" name="price" placeholder="Price in KSh (e.g. 2500)" required>
+                <input type="text" name="name" placeholder="Product Name &amp; Specs (e.g. HP Pavilion 15, Core i5, 16GB RAM, 512GB SSD)" required>
+                <input type="text" name="category" list="categoryOptions" placeholder="Select or type a category..." autocomplete="off" required>
+                <input type="number" step="0.01" name="price" placeholder="Price in KSh (e.g. 45000)" required>
                 
                 <label for="image"><strong>Choose Product Image:</strong></label>
                 <input type="file" id="image" name="image" accept="image/*" required>
                 
                 <input type="number" name="stock" placeholder="Stock Quantity (e.g. 15)" required>
-                <textarea name="description" rows="3" placeholder="Product description..."></textarea>
+                <textarea name="description" rows="3" placeholder="Product description &amp; key specs..."></textarea>
                 <button type="submit" class="btn-update">Add Product</button>
             </form>
         </div>
 
         <!-- MANAGE EXISTING PRODUCTS -->
-        <div class="admin-table">
+        <div class="admin-table products-admin-table">
+
             <h2>Manage Products (<%= products.length %>)</h2>
             <table>
                 <thead>
@@ -190,29 +317,44 @@
                     <% products.forEach(product => { %>
                         <tr>
                             <form action="/admin/update" method="POST" enctype="multipart/form-data">
-                                <td>
-                                    <%= product.id %>
+                                <td class="cell-id">
+                                    <span class="mobile-label">Product ID:</span>
+                                    <strong>#<%= product.id %></strong>
                                     <input type="hidden" name="id" value="<%= product.id %>">
                                     <input type="hidden" name="existing_image" value="<%= product.image %>">
                                 </td>
-                                <td>
-                                    <img src="<%= product.image %>" alt="<%= product.name %>" class="thumb">
-                                    <input type="file" name="image" accept="image/*" style="font-size: 12px;">
-                                </td>
-                                <td><input type="text" name="name" value="<%= product.name %>" required></td>
-                                <td><input type="text" name="category" value="<%= product.category %>" required></td>
-                                <td><input type="number" step="0.01" name="price" value="<%= product.price %>" required></td>
-                                <td><input type="number" name="stock" value="<%= product.stock %>" required></td>
-                                <td>
-                                    <textarea
-                                        name="description"
-                                        rows="3"
-                                        placeholder="Edit product description..."
-                                    ><%= product.description || '' %></textarea>
+                                <td class="cell-img">
+                                    <div class="img-edit-wrap">
+                                        <img src="<%= product.image %>" alt="<%= product.name %>" class="thumb">
+                                        <label class="file-upload-btn">
+                                            📷 Change Photo
+                                            <input type="file" name="image" accept="image/*" hidden>
+                                        </label>
+                                    </div>
                                 </td>
                                 <td>
-                                    <div style="display: flex; gap: 6px;">
-                                        <button type="submit" class="btn-update">Save</button>
+                                    <span class="mobile-label">Product Name &amp; Specs</span>
+                                    <input type="text" name="name" value="<%= product.name %>" required>
+                                </td>
+                                <td>
+                                    <span class="mobile-label">Category</span>
+                                    <input type="text" name="category" list="categoryOptions" value="<%= product.category %>" autocomplete="off" required>
+                                </td>
+                                <td>
+                                    <span class="mobile-label">Price (KSh)</span>
+                                    <input type="number" step="0.01" name="price" value="<%= product.price %>" required>
+                                </td>
+                                <td>
+                                    <span class="mobile-label">Stock</span>
+                                    <input type="number" name="stock" value="<%= product.stock %>" required>
+                                </td>
+                                <td>
+                                    <span class="mobile-label">Description</span>
+                                    <textarea name="description" rows="2" placeholder="Edit product description..."><%= product.description || '' %></textarea>
+                                </td>
+                                <td class="cell-actions">
+                                    <div class="action-btn-group">
+                                        <button type="submit" class="btn-update">Save Changes</button>
                             </form>
                             <form action="/admin/delete" method="POST" onsubmit="return confirm('Delete this product?');">
                                         <input type="hidden" name="id" value="<%= product.id %>">
@@ -223,12 +365,33 @@
                         </tr>
                     <% }) %>
                 </tbody>
+
             </table>
         </div>
-
         <!-- CUSTOMER ORDERS MANAGEMENT -->
         <div class="admin-table">
             <h2>Customer Orders (<%= orders.length %>)</h2>
+            <!-- Place right below <h2>Customer Orders (<%= orders.length %>)</h2> in views/admin.ejs -->
+    <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px;">
+        <button type="button" class="btn-update" style="background: #0f172a;" onclick="filterAdminOrders('all')">All Orders</button>
+        <button type="button" class="btn-update" style="background: #16a34a;" onclick="filterAdminOrders('paid')">✅ Needs Rider (Paid)</button>
+        <button type="button" class="btn-update" style="background: #2563eb;" onclick="filterAdminOrders('shipped')">🚚 Out for Delivery</button>
+        <button type="button" class="btn-update" style="background: #d97706;" onclick="filterAdminOrders('pending')">⏳ Pending</button>
+        <button type="button" class="btn-update" style="background: #475569;" onclick="filterAdminOrders('delivered')">📦 Delivered</button>
+    </div>
+
+    <script>
+        function filterAdminOrders(status) {
+            document.querySelectorAll(".order-row").forEach(row => {
+                if (status === "all" || row.dataset.status === status) {
+                    row.style.display = "";
+                } else {
+                    row.style.display = "none";
+                }
+            });
+    }
+</script>
+
             <% if (orders.length === 0) { %>
                 <p style="color: #666;">No customer orders placed yet.</p>
             <% } else { %>
@@ -251,26 +414,29 @@
                             <tr>
                                 <td><strong>#<%= order.id %></strong></td>
                                 <td>
-                                    <%= order.username %><br>
+                                    <span style="text-transform: capitalize; font-weight: 600;"><%= order.username %></span><br>
                                     <small style="color:#666;"><%= order.email %></small>
                                 </td>
                                 <td style="max-width: 220px;"><%= order.items_summary %></td>
                                 <td><%= order.street_address || "N/A" %></td>
                                 <td><%= order.phone_number %></td>
-                                <td><strong>KSh <%= Number(order.total_amount).toLocaleString() %></strong></td>
+                                <td style="white-space: nowrap;"><strong>KSh <%= Number(order.total_amount).toLocaleString() %></strong></td>
                                 <td><%= order.mpesa_receipt || "—" %></td>
                                 <td>
-                                    <form action="/admin/order-status" method="POST" style="display: flex; gap: 6px;">
+                                    <form action="/admin/order-status" method="POST" style="display: flex; gap: 6px; align-items: center;">
                                         <input type="hidden" name="orderId" value="<%= order.id %>">
-                                        <select name="paymentStatus" style="padding: 5px;">
-                                            <option value="pending" <%= order.payment_status === 'pending' ? 'selected' : '' %>>Pending</option>
-                                            <option value="paid" <%= order.payment_status === 'paid' ? 'selected' : '' %>>Paid</option>
-                                            <option value="failed" <%= order.payment_status === 'failed' ? 'selected' : '' %>>Failed</option>
+                                        <select name="paymentStatus" style="padding: 6px 8px; width: auto; font-weight: 600;">
+                                            <option value="pending" <%= order.payment_status === 'pending' ? 'selected' : '' %>>⏳ Pending</option>
+                                            <option value="paid" <%= order.payment_status === 'paid' ? 'selected' : '' %>>✅ Paid (Needs Rider)</option>
+                                            <option value="shipped" <%= order.payment_status === 'shipped' ? 'selected' : '' %>>🚚 Shipped / Out for Delivery</option>
+                                            <option value="delivered" <%= order.payment_status === 'delivered' ? 'selected' : '' %>>📦 Delivered</option>
+                                            <option value="cancelled" <%= order.payment_status === 'cancelled' ? 'selected' : '' %>>🚫 Cancelled</option>
+                                            <option value="failed" <%= order.payment_status === 'failed' ? 'selected' : '' %>>❌ Failed (M-Pesa)</option>
                                         </select>
                                         <button type="submit" class="btn-update">Update</button>
                                     </form>
                                 </td>
-                                <!-- REPLACE IT WITH THIS: -->
+
                                 <td style="white-space: nowrap;">
                                     <div style="font-weight: 600; color: #0f172a;">
                                         <%= new Date(order.created_at).toLocaleDateString('en-KE', {
@@ -289,8 +455,6 @@
                                         }) %>
                                     </div>
                                 </td>
-
-
                             </tr>
                         <% }) %>
                     </tbody>

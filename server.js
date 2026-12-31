@@ -210,7 +210,7 @@ app.post('/login', async (req, res) => {
       role: user.role
     };
 
-    res.redirect('/');
+    res.redirect('/dashboard');
   } catch (err) {
     console.error('Login error:', err);
     res.status(500).render('login', { error: 'Server error during login.' });
@@ -439,14 +439,33 @@ app.get("/admin", requireAdmin, async (req, res) => {
 
 app.post("/admin/order-status", requireAdmin, async (req, res) => {
     const { orderId, paymentStatus } = req.body;
+    const allowedStatuses = ["pending", "paid", "shipped", "delivered", "cancelled", "failed"];
+
+    if (!allowedStatuses.includes(paymentStatus)) {
+        return res.status(400).send("Invalid order status.");
+    }
+
     try {
-        await pool.query(`UPDATE orders SET payment_status = $1 WHERE id = $2`, [paymentStatus, orderId]);
+        // Automatically update the PostgreSQL constraint to allow all 6 statuses
+        await pool.query(`ALTER TABLE orders DROP CONSTRAINT IF EXISTS orders_payment_status_check`);
+        await pool.query(`
+            ALTER TABLE orders
+            ADD CONSTRAINT orders_payment_status_check
+            CHECK (payment_status IN ('pending', 'paid', 'shipped', 'delivered', 'cancelled', 'failed'))
+        `);
+
+        await pool.query(
+            `UPDATE orders SET payment_status = $1 WHERE id = $2`,
+            [paymentStatus, orderId]
+        );
         res.redirect("/admin");
     } catch (error) {
         console.error("Order status update error:", error.message);
-        res.status(500).send("Failed to update order status.");
+        res.status(500).send("Failed to update order status: " + error.message);
     }
 });
+
+
 
 app.post("/admin/add", requireAdmin, upload.single("image"), async (req, res) => {
     const { name, category, price, description, stock } = req.body;
@@ -494,6 +513,65 @@ app.post("/admin/delete", requireAdmin, async (req, res) => {
         res.status(500).send("Failed to delete product.");
     }
 });
+
+
+app.post('/save-address', async (req, res) => {
+    const { fullName, contactPhone, streetAddress } = req.body;
+
+    // 1. Validate 10-digit Kenyan phone (07XXXXXXXX or 01XXXXXXXX)
+    const cleanPhone = String(contactPhone || '').replace(/[\s\-()]/g, '');
+    if (!/^(07|01)\d{8}$/.test(cleanPhone)) {
+        return res.status(400).send('Invalid phone number. Must be 10 digits starting with 07 or 01.');
+    }
+
+    // 2. Validate specific delivery address
+    const cleanAddress = String(streetAddress || '').trim();
+    const genericNames = [
+        'kenya', 'nairobi', 'mombasa', 'kisumu', 'nakuru', 'eldoret',
+        'karen', 'westlands', 'kilimani', 'rongai', 'ongata rongai', 'nkaimoronya', 'kitengela', 'kiambu', 'thika'
+    ];
+    const words = cleanAddress.split(/\s+/).filter(Boolean);
+
+    if (cleanAddress.length < 10 || words.length < 2 || genericNames.includes(cleanAddress.toLowerCase())) {
+        return res.status(400).send('Address is too general. Please include your estate/building and area (minimum 10 characters).');
+    }
+
+    // 3. Save cleanPhone and cleanAddress to your database, then redirect
+    try {
+        // await db.query('UPDATE users SET full_name = $1, phone_number = $2, street_address = $3 WHERE id = $4', [fullName.trim(), cleanPhone, cleanAddress, req.session.user.id]);
+        res.redirect('/dashboard');
+    } catch (err) {
+        console.error(err);
+        res.status(500).send('Failed to save shipping address.');
+    }
+});
+
+
+
+
+
+
+
+app.get("/orders", async (req, res) => {
+    if (!req.session || !req.session.user) {
+        return res.redirect("/login");
+    }
+
+    try {
+        const result = await pool.query(
+            `SELECT * FROM orders WHERE user_id = $1 ORDER BY created_at DESC`,
+            [req.session.user.id]
+        );
+        res.render("orders", {
+            user: req.session.user,
+            orders: result.rows
+        });
+    } catch (error) {
+        console.error("Error loading orders:", error.message);
+        res.status(500).send("Could not load your orders.");
+    }
+});
+
 
 // ================= START SERVER =================
 

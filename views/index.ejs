@@ -5,7 +5,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ElectroMart | Electronics Store</title>
-    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/style.css?v=5">
+
 
     <link rel="manifest" href="/manifest.json">
     <meta name="theme-color" content="#2563eb">
@@ -100,26 +101,72 @@
             -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-bottom: 4px;
         }
         .related-item-price { font-size: 0.85rem; font-weight: 700; color: var(--brand-primary, #2563eb); }
+
+
+        /* HELP CENTER MODAL */
+        .help-modal-overlay {
+            display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
+            z-index: 12000; align-items: center; justify-content: center; padding: 16px;
+        }
+        .help-modal-overlay.show { display: flex; }
+        .help-modal-card {
+            background: #ffffff; color: #0f172a; width: 100%; max-width: 520px;
+            border-radius: 12px; border: 1px solid #e2e8f0; box-shadow: 0 12px 30px rgba(15, 23, 42, 0.2);
+            overflow: hidden;
+        }
+        .help-modal-header {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 16px 20px; border-bottom: 1px solid #e2e8f0; background: #f8fafc;
+        }
+        .help-close-btn { background: none; border: none; font-size: 24px; color: #64748b; cursor: pointer; }
+        .help-modal-body { padding: 20px; max-height: 75vh; overflow-y: auto; }
+        .help-contact-box {
+            display: flex; justify-content: space-between; align-items: center; gap: 14px;
+            background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 14px; margin-bottom: 18px;
+        }
+        .whatsapp-help-btn {
+            background: #16a34a; color: #ffffff; text-decoration: none; font-size: 13px;
+            font-weight: 700; padding: 9px 14px; border-radius: 6px; white-space: nowrap;
+        }
+        .help-faq-item { border: 1px solid #e2e8f0; border-radius: 8px; margin-bottom: 10px; }
+        .help-faq-item summary { padding: 12px 14px; font-weight: 600; cursor: pointer; }
+        .help-faq-item p { padding: 10px 14px 12px; font-size: 13px; color: #475569; border-top: 1px solid #f1f5f9; }
+
     </style>
 
 </head>
 <% const discountPercent = 18; %>
 <body data-discount="<%= discountPercent %>">
 
-    <div class="top-strip">
-        <div class="top-strip-inner">
-            <% if (user && user.role === "admin") { %>
-                <a href="/admin" class="sell-link">⚡ Manage ElectroMart Store (Admin)</a>
-            <% } else { %>
-                <a href="/register" class="sell-link">⚡ Fast Delivery Across Nairobi & Kenya</a>
-            <% } %>
-            <div class="top-brands">
-                <strong>ELECTROMART</strong>
-                <span>M-PESA PAY</span>
-                <span>EXPRESS DELIVERY</span>
+    <!-- =====================================
+     ELECTROMART TOP DELIVERY BAR
+===================================== -->
+
+        <div class="top-strip">
+            <div class="top-strip-inner">
+
+                <% if (user && user.role === "admin") { %>
+
+                    <a href="/admin" class="sell-link">
+                        ⚡ Manage ElectroMart Store (Admin)
+                    </a>
+
+                <% } else { %>
+
+                    <span class="delivery-promo">
+                        🚚 Free Delivery on Eligible Orders
+                    </span>
+
+                <% } %>
+
+                <div class="delivery-info">
+                    <span>💵 Pay on Delivery</span>
+                    <span>📱 M-Pesa Accepted</span>
+                </div>
+
             </div>
-        </div>
     </div>
+        </div>
 
     <header class="main-header">
     <div class="header-inner">
@@ -137,7 +184,7 @@
                     id="search"
                     name="q"
                     value="<%= typeof searchQuery !== 'undefined' ? searchQuery : '' %>"
-                    placeholder="Search products, brands and categories..."
+                    placeholder="Search products..."
                     autocomplete="off"
                 >
             </div>
@@ -184,9 +231,10 @@
                             </a>
                         <% } %>
 
-                        <a href="#cartSection" class="dropdown-item">
+                        <a href="#" onclick="openCartDrawer(); return false;" class="dropdown-item">
                             🛒 My Cart
                         </a>
+
 
                         <a href="/logout" class="dropdown-item logout-link">
                             Logout
@@ -234,6 +282,7 @@
                 type="button"
                 id="cartButton"
                 class="action-btn cart-btn"
+                onclick="openCartDrawer()"
             >
                 🛒
                 <span class="cart-badge" id="cartCount">0</span>
@@ -269,20 +318,24 @@
         <a href="#products" class="shop-btn">Shop Now</a>
     </section>
 
-    <section class="products-section" id="products">
+        <section class="products-section" id="products">
         <h2>
             <%= categoryQuery ? categoryQuery : (searchQuery ? `Results for "${searchQuery}"` : "Featured Electronics") %>
         </h2>
 
         <% if (products.length === 0) { %>
-            <p style="text-align: center; padding: 30px; color: #666;">
+            <p style="text-align: center; padding: 30px; color: #64748b;">
                 No products matched your search. <a href="/">View all products</a>
             </p>
         <% } %>
 
         <div class="products-container" id="productsContainer">
             <% products.forEach(product => { %>
-                <% const oldPrice = Math.round(Number(product.price) / (1 - discountPercent / 100)); %>
+                <%
+                    const discountOptions = new Array(5, 7, 10, 15, 18, 20, 25, 30, 35, 40, 44, 50);
+                    const itemDiscount = discountOptions[Number(product.id) % discountOptions.length];
+                    const oldPrice = Math.round(Number(product.price) / (1 - itemDiscount / 100));
+                %>
                 <div class="product-card">
                     <div
                         class="product-image clickable-product"
@@ -290,6 +343,7 @@
                         data-name="<%= product.name %>"
                         data-category="<%= product.category %>"
                         data-price="<%= product.price %>"
+                        data-discount="<%= itemDiscount %>"
                         data-stock="<%= typeof product.stock !== 'undefined' ? product.stock : 10 %>"
                         data-image="<%= product.image %>"
                         data-description="<%= product.description || '' %>"
@@ -306,7 +360,7 @@
                     <p class="price">KSh <%= Number(product.price).toLocaleString() %></p>
                     <p class="old-price">
                         <span class="strike">KSh <%= oldPrice.toLocaleString() %></span>
-                        <span class="discount-tag">-<%= discountPercent %>%</span>
+                        <span class="discount-tag">-<%= itemDiscount %>%</span>
                     </p>
 
                     <button
@@ -315,6 +369,7 @@
                         data-id="<%= product.id %>"
                         data-name="<%= product.name %>"
                         data-price="<%= product.price %>"
+                        data-image="<%= product.image %>"
                     >
                         Add to Cart
                     </button>
@@ -322,10 +377,11 @@
             <% }) %>
         </div>
 
-        <p id="noLiveResults" style="display: none; text-align: center; padding: 20px; color: #666;">
+        <p id="noLiveResults" style="display: none; text-align: center; padding: 20px; color: #64748b;">
             No matching products found on this page.
         </p>
     </section>
+
 
     <!-- JUMIA-STYLE PRODUCT DETAIL MODAL + RELATED PRODUCTS -->
     <div class="image-modal" id="imageModal">
@@ -365,19 +421,33 @@
             </div>
         </div>
     </div>
-        <section class="cart-section" id="cartSection">
-        <h2>Your Shopping Cart</h2>
-        <div id="cartItems"></div>
-        <h3>Total: KSh <span id="cartTotal">0</span></h3>
-        <button
-            type="button"
-            id="checkoutButton"
-            data-logged-in="<%= user ? 'true' : 'false' %>"
-        >
-            Proceed to Checkout
-        </button>
-        <p id="checkoutMessage" role="status"></p>
-    </section>
+                <div id="cartDrawerOverlay" class="cart-drawer-overlay" onclick="if (event.target === this) closeCartDrawer()">
+            <aside class="cart-drawer" id="cartSection" aria-label="Shopping Cart">
+                <div class="cart-drawer-header">
+                    <h2>🛒 Your Shopping Cart</h2>
+                    <button type="button" id="closeCartDrawerBtn" class="cart-close-btn" onclick="closeCartDrawer()" aria-label="Close Cart">&times;</button>
+                </div>
+
+                <div class="cart-drawer-body" id="cartItems"></div>
+
+                <div class="cart-drawer-footer">
+                    <div class="cart-total-row">
+                        <span>Subtotal:</span>
+                        <strong>KSh <span id="cartTotal">0</span></strong>
+                    </div>
+                    <button
+                        type="button"
+                        id="checkoutButton"
+                        data-logged-in="<%= user ? 'true' : 'false' %>"
+                    >
+                        Proceed to Checkout
+                    </button>
+                    <p id="checkoutMessage" role="status"></p>
+                </div>
+            </aside>
+        </div>
+
+
      <!-- Help Center Modal (Place right before </body>) -->
 <div id="helpModal" class="help-modal-overlay" onclick="closeHelpModal(event)">
     <div class="help-modal-card" onclick="event.stopPropagation()">
@@ -431,8 +501,10 @@
         <p>&copy; 2026 ElectroMart. All Rights Reserved.</p>
     </footer>
 
-    <script src="/js/main.js?v=2"></script>
+    <script src="/js/main.js?v=3"></script>
+
     <script src="/js/cookies.js"></script>
+    
 
     <script>
         if ("serviceWorker" in navigator) {
@@ -592,7 +664,7 @@
         });
 
 
-
+// Help Center Modal Functions
         function openHelpModal() {
             document.getElementById("helpModal").classList.add("show");
         }
@@ -600,16 +672,28 @@
         function closeHelpModal() {
             document.getElementById("helpModal").classList.remove("show");
         }
+                function openWhatsAppChat(e) {
+            if (e) e.preventDefault();
+            const base = "https://" + "wa.me/";
+            const phone = "254793648810";
+            const message = encodeURIComponent("Hello ElectroMart, I need help with an order");
+            window.open(base + phone + "?text=" + message, "_blank", "noopener,noreferrer");
+        }
 
 
-        function openWhatsAppChat(e) {
-    if (e) e.preventDefault();
-    const base = "https://" + "wa.me/";
-    const phone = "254758049779"; // ElectroMart Support Number
-    const message = encodeURIComponent("Hello ElectroMart, I need help with an order");
-    window.open(base + phone + "?text=" + message, "_blank", "noopener,noreferrer");
-}
+    //    open and close cart drawer functions
 
+        function openCartDrawer() {
+            const drawer = document.getElementById("cartDrawerOverlay");
+            if (drawer) drawer.classList.add("open");
+            const menu = document.getElementById("accountMenu");
+            if (menu) menu.classList.remove("show");
+        }
+
+        function closeCartDrawer() {
+            const drawer = document.getElementById("cartDrawerOverlay");
+            if (drawer) drawer.classList.remove("open");
+        }
 
     </script>
 </body>

@@ -31,6 +31,24 @@
             line-height: 1.45;
         }
 
+
+        .status-badge {
+    display: inline-block;
+    margin-top: 4px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    background: #fef3c7;
+    color: #b45309;
+    }
+    .status-paid      { background: #dcfce7; color: #15803d; }
+    .status-shipped   { background: #dbeafe; color: #1d4ed8; }
+    .status-delivered { background: #f1f5f9; color: #0f172a; }
+    .status-cancelled,
+    .status-failed    { background: #fee2e2; color: #b91c1c; }
+
+
         /* CLEAN RESPONSIVE HEADER */
         .main-header {
             background: var(--card);
@@ -555,6 +573,7 @@
             </div>
 
             <!-- 4. PREVIOUS ORDERS -->
+                        <!-- 4. PREVIOUS ORDERS -->
             <div class="j-card">
                 <div class="j-card-header">
                     <span>📦 Previous Orders (<%= orders.length %>)</span>
@@ -563,18 +582,36 @@
                     <% if (orders.length === 0) { %>
                         <p style="color: #75757a; font-size: 14px;">No completed orders yet. Click Pay Now to place your order!</p>
                     <% } else { %>
+                        <%
+                            const labels = {
+                                pending:   "⏳ Pending Payment",
+                                paid:      "✅ Paid — Preparing Order",
+                                shipped:   "🚚 Out for Delivery",
+                                delivered: "📦 Delivered",
+                                cancelled: "🚫 Cancelled",
+                                failed:    "❌ M-Pesa Payment Failed"
+                            };
+                        %>
                         <% orders.forEach(order => { %>
                             <div class="order-row">
                                 <div>
                                     <strong>Order #<%= order.id %></strong><br>
                                     <span style="font-size: 12px; color: #75757a;">
-                                        <%= new Date(order.created_at).toLocaleDateString() %> &bull; <%= order.phone_number %>
+                                        <%= new Date(order.created_at).toLocaleString('en-KE', {
+                                            timeZone: 'Africa/Nairobi',
+                                            day: '2-digit',
+                                            month: 'short',
+                                            year: 'numeric',
+                                            hour: '2-digit',
+                                            minute: '2-digit',
+                                            hour12: true
+                                        }) %> &bull; <%= order.phone_number %>
                                     </span>
                                 </div>
                                 <div style="text-align: right;">
                                     <strong>KSh <%= Number(order.total_amount).toLocaleString() %></strong><br>
-                                    <span class="status-pill <%= order.payment_status === 'paid' ? 'paid' : '' %>">
-                                        <%= order.payment_status %>
+                                    <span class="status-badge status-<%= order.payment_status %>">
+                                        <%= labels[order.payment_status] || labels.pending %>
                                     </span>
                                 </div>
                             </div>
@@ -583,6 +620,7 @@
                 </div>
             </div>
         </div>
+
 
         <!-- RIGHT COLUMN: ORDER SUMMARY & PAY BUTTON -->
         <aside class="j-summary">
