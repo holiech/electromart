@@ -214,15 +214,24 @@
         <div>
             <!-- STEP 1: SHIPPING ADDRESS FORM -> REDIRECTS TO /dashboard -->
             <div class="amz-step active">
-                <div class="amz-step-title"><span>1</span> <span>Shipping address</span></div>
+                <div class="amz-step-title"><span class="step-badge">1</span> <span>Shipping address</span></div>
 
                 <div class="amz-step-body">
-                    <h3>Enter a shipping address</h3>
+                    <% if (user.street_address) { %>
+                    <div id="savedAddress" style="font-size: 14px; line-height: 1.6;">
+                        <strong><%= user.full_name || user.username %></strong><br>
+                        <%= user.street_address %><br>
+                        <%= user.phone_number || '' %><br>
+                        <button type="button" id="changeAddress" style="margin-top: 8px; background: none; border: none; color: #2563eb; font-weight: 700; font-size: 14px; cursor: pointer;">Change</button>
+                    </div>
+                    <% } %>
                     
                     <!-- Error message banner -->
                     <div id="formError" style="display: none; color: #b12704; background: #fcf4f4; border: 1px solid #d00; padding: 10px; margin-bottom: 12px; border-radius: 4px; font-size: 14px;"></div>
 
-                    <form id="addressForm" action="/save-address" method="POST">
+                    <form id="addressForm" action="/save-address" method="POST" <%= user.street_address ? 'hidden' : '' %>>
+                        <h3>Enter a shipping address</h3>
+                        <input type="hidden" name="next" value="checkout">
                         <div class="amz-field">
                             <label for="fullName">Full name (First and Last name)</label>
                             <input
@@ -261,14 +270,25 @@
                     </form>
                 </div>
             </div>
-        </div>
-    </div>
-            <!-- STEP 2 PREVIEW (COMPLETED ON /dashboard) -->
-            <div class="amz-step locked">
-                <div class="amz-step-title"><span>2</span> <span>Review &amp; Pay on Your Dashboard</span></div>
-                <p style="margin-left: 28px; margin-top: 6px; font-size: 13px; color: #565959;">
-                    Click <strong>Save Address & Continue</strong> above to save your delivery details and proceed to your dashboard to review items and pay.
-                </p>
+            <!-- STEP 2: REVIEW & PAY -->
+            <div class="amz-step <%= user.street_address ? 'active' : 'locked' %>" id="pay">
+                <div class="amz-step-title"><span class="step-badge">2</span> <span>Payment</span></div>
+                <% if (user.street_address) { %>
+                    <div class="amz-step-body">
+                        <div style="display: grid; gap: 10px; margin-bottom: 14px; font-size: 14px; font-weight: 700;">
+                            <label><input type="radio" name="payMethod" value="mpesa" checked> 📱 M-Pesa now</label>
+                            <label><input type="radio" name="payMethod" value="cod"> 🛵 Pay on delivery</label>
+                        </div>
+                        <div class="amz-field">
+                            <label for="mpesaPhone">Phone number</label>
+                            <input type="tel" id="mpesaPhone" value="<%= user.phone_number || '' %>" placeholder="e.g. 0712345678">
+                        </div>
+                        <button type="button" class="amz-btn" id="payBtn">Pay Now</button>
+                        <p id="payStatus" role="status" style="margin-top: 10px; font-size: 14px; font-weight: 700;"></p>
+                    </div>
+                <% } else { %>
+                    <p class="amz-step-note">Save your delivery address above to continue to payment.</p>
+                <% } %>
             </div>
         </div>
 
@@ -302,9 +322,9 @@
         const shipping = 250;
 
         document.getElementById("sidebarItems").innerHTML = cart.map(item => {
-            const rowSum = item.price * item.quantity;
+            const rowSum = Number(item.price) * Number(item.quantity);
             subtotal += rowSum;
-            totalQty += item.quantity;
+            totalQty += Number(item.quantity);
             return `
                 <div class="amz-item-row">
                     <span>${item.name} (x${item.quantity})</span>
@@ -356,7 +376,52 @@
         phoneInput.value = cleanPhone;
         errorBox.style.display = 'none';
     });
+
+    // Send the M-Pesa prompt
+    const payBtn = document.getElementById("payBtn");
+    const getMethod = () => document.querySelector('input[name="payMethod"]:checked').value;
+    function updateButton() {
+        const amount = "KSh " + (subtotal + shipping).toLocaleString();
+        payBtn.textContent = getMethod() === "cod" ? "Place Order (" + amount + " on delivery)" : "Pay " + amount;
+    }
+    if (payBtn) {
+        document.querySelectorAll('input[name="payMethod"]').forEach(r => r.addEventListener("change", updateButton));
+        updateButton();
+    }
+
+    const changeBtn = document.getElementById("changeAddress");
+    if (changeBtn) changeBtn.addEventListener("click", () => {
+        document.getElementById("savedAddress").style.display = "none";
+        document.getElementById("addressForm").style.display = "block";
+    });
+    if (payBtn) payBtn.addEventListener("click", async () => {
+        const status = document.getElementById("payStatus");
+        const phoneNumber = document.getElementById("mpesaPhone").value.replace(/[\s\-()]/g, "");
+        const say = (text, color) => { status.textContent = text; status.style.color = color; };
+
+        if (!/^(07|01|2547|2541)\d{8}$/.test(phoneNumber)) return say("Enter a valid phone number, e.g. 0712345678.", "#b12704");
+
+        payBtn.disabled = true;
+        const paymentMethod = getMethod();
+        say(paymentMethod === "cod" ? "Placing your order..." : "Sending M-Pesa prompt...", "#0f172a");
+        try {
+            const res = await fetch("/checkout", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ items: cart, paymentMethod, phoneNumber })
+            });
+            const data = await res.json();
+            if (!data.success) throw new Error(data.message);
+            localStorage.removeItem("electromart_cart");
+            say(data.message, "#15803d");
+            setTimeout(() => { window.location.href = "/orders"; }, 2500);
+        } catch (error) {
+            say(error.message || "Payment failed. Please try again.", "#b12704");
+            payBtn.disabled = false;
+        }
+    });
 </script>
+
 
 </body>
 </html>

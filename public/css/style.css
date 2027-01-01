@@ -1768,3 +1768,53 @@ footer {
     }
 }
 
+
+
+/* Animate the delivery truck */
+@keyframes truckMove {
+    0% {
+        transform: translateX(0);
+    }
+
+    50% {
+        transform: translateX(10px);
+    }
+
+    100% {
+        transform: translateX(0);
+    }
+}
+
+/* Only animate shipped orders */
+.status-shipped {
+    display: inline-block;
+    animation: truckMove 1.5s ease-in-out infinite;
+}
+
+
+
+.delivery-vehicle {
+    width: 55px;
+    height: 40px;
+    object-fit: contain;
+    animation: drive3D 2s ease-in-out infinite;
+    filter: drop-shadow(0 4px 3px rgba(0,0,0,0.2));
+}
+
+@keyframes drive3D {
+    0% {
+        transform: translateX(0) rotateY(-8deg);
+    }
+    50% {
+        transform: translateX(18px) rotateY(0deg) translateY(-2px);
+    }
+    100% {
+        transform: translateX(0) rotateY(-8deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .delivery-vehicle {
+        animation: none;
+    }
+}

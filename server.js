@@ -269,7 +269,7 @@ app.post("/save-address", requireLogin, async (req, res) => {
             [fullName.trim(), contactPhone.trim(), streetAddress.trim(), userId]
         );
         req.session.user = result.rows[0];
-        res.redirect("/dashboard");
+        res.redirect(req.body.next === "checkout" ? "/checkout#pay" : "/dashboard");
     } catch (error) {
         console.error("Save address error:", error.message);
         res.status(500).send(`Failed to save shipping address: ${error.message}`);
@@ -296,67 +296,87 @@ app.get("/dashboard", requireLogin, async (req, res) => {
 
 // ================= CHECKOUT & M-PESA ROUTES =================
 
-app.get("/checkout", requireLogin, (req, res) => {
-    res.render("checkout");
+app.get("/checkout", requireLogin, async (req, res) => {
+    try {
+        const result = await pool.query(
+            "SELECT id, username, email, role, full_name, phone_number, street_address FROM users WHERE id = $1",
+            [req.session.user.id]
+        );
+        res.render("checkout", { user: result.rows[0] });
+    } catch (error) {
+        console.error("Checkout load error:", error.message);
+        res.status(500).send("Unable to load checkout.");
+    }
 });
 
 app.post("/checkout", requireLogin, async (req, res) => {
-    const { items, totalAmount, paymentMethod, phoneNumber, deliveryAddress } = req.body;
-    const userId = req.session.user.id;
+    const { items, paymentMethod, phoneNumber } = req.body;
 
-    if (!items || items.length === 0) {
+    if (!Array.isArray(items) || items.length === 0) {
         return res.status(400).json({ success: false, message: "Your cart is empty." });
+    }
+    if (!["mpesa", "cod"].includes(paymentMethod)) {
+        return res.status(400).json({ success: false, message: "Choose M-Pesa or Pay on Delivery." });
+    }
+    if (!/^254[17]\d{8}$/.test(formatPhoneNumber(phoneNumber))) {
+        return res.status(400).json({ success: false, message: "Enter a valid phone number." });
     }
 
     const client = await pool.connect();
     try {
         await client.query("BEGIN");
 
-        const orderResult = await client.query(
-            `INSERT INTO orders (user_id, total_amount, phone_number, payment_status)
-             VALUES ($1, $2, $3, $4) RETURNING id`,
-            [
-                userId,
-                totalAmount,
-                paymentMethod === "mpesa" ? formatPhoneNumber(phoneNumber) : `Card (${deliveryAddress})`,
-                paymentMethod === "mpesa" ? "pending" : "paid"
-            ]
-        );
+        // Prices come from the database, never from the browser
+        let total = 250; // delivery fee
+        const lines = [];
+        for (const item of items) {
+            const quantity = Number(item.quantity);
+            if (!Number.isInteger(quantity) || quantity < 1) throw new Error("Invalid quantity.");
 
+            const product = await client.query("SELECT id, price FROM products WHERE id = $1", [item.id]);
+            if (product.rows.length === 0) throw new Error("A product in your cart no longer exists.");
+
+            const price = Number(product.rows[0].price);
+            total += price * quantity;
+            lines.push({ id: product.rows[0].id, quantity, price });
+        }
+
+        const orderResult = await client.query(
+            `INSERT INTO orders (user_id, total_amount, phone_number, payment_status, payment_method)
+             VALUES ($1, $2, $3, 'pending', $4) RETURNING id`,
+            [req.session.user.id, total, formatPhoneNumber(phoneNumber), paymentMethod]
+        );
         const orderId = orderResult.rows[0].id;
 
-        for (const item of items) {
+        for (const line of lines) {
             await client.query(
                 `INSERT INTO order_items (order_id, product_id, quantity, price_at_purchase)
                  VALUES ($1, $2, $3, $4)`,
-                [orderId, item.id, item.quantity, item.price]
+                [orderId, line.id, line.quantity, line.price]
             );
             await client.query(
                 `UPDATE products SET stock = GREATEST(stock - $1, 0) WHERE id = $2`,
-                [item.quantity, item.id]
+                [line.quantity, line.id]
             );
         }
 
+        // Only M-Pesa orders send a payment prompt
         if (paymentMethod === "mpesa") {
-            const stkResponse = await triggerStkPush(phoneNumber, totalAmount, orderId);
-            if (stkResponse.ResponseCode !== "0") {
-                throw new Error(stkResponse.errorMessage || stkResponse.ResponseDescription || "M-Pesa STK Push failed.");
+            const stk = await triggerStkPush(phoneNumber, total, orderId);
+            if (stk.ResponseCode !== "0") {
+                throw new Error(stk.errorMessage || stk.ResponseDescription || "M-Pesa STK Push failed.");
             }
             await client.query(
                 `UPDATE orders SET checkout_request_id = $1 WHERE id = $2`,
-                [stkResponse.CheckoutRequestID, orderId]
+                [stk.CheckoutRequestID, orderId]
             );
         }
 
         await client.query("COMMIT");
-        res.json({
-            success: true,
-            orderId,
-            message:
-                paymentMethod === "mpesa"
-                    ? "M-Pesa prompt sent! Enter your PIN on your phone."
-                    : "Card payment confirmed!"
-        });
+        const message = paymentMethod === "cod"
+            ? `Order #${orderId} placed! Pay when it is delivered.`
+            : "M-Pesa prompt sent! Enter your PIN on your phone.";
+        res.json({ success: true, orderId, message });
     } catch (error) {
         await client.query("ROLLBACK");
         console.error("Checkout / M-Pesa error:", error.message);
@@ -469,7 +489,7 @@ app.post("/admin/order-status", requireAdmin, async (req, res) => {
 
 app.post("/admin/add", requireAdmin, upload.single("image"), async (req, res) => {
     const { name, category, price, description, stock } = req.body;
-    const imagePath = req.file ? `/images/${req.file.filename}` : "/images/default.jpg";
+    const imagePath = req.file ? req.file.path : "/images/default.jpg";
 
     try {
         await pool.query(
@@ -515,57 +535,33 @@ app.post("/admin/delete", requireAdmin, async (req, res) => {
 });
 
 
-app.post('/save-address', async (req, res) => {
-    const { fullName, contactPhone, streetAddress } = req.body;
-
-    // 1. Validate 10-digit Kenyan phone (07XXXXXXXX or 01XXXXXXXX)
-    const cleanPhone = String(contactPhone || '').replace(/[\s\-()]/g, '');
-    if (!/^(07|01)\d{8}$/.test(cleanPhone)) {
-        return res.status(400).send('Invalid phone number. Must be 10 digits starting with 07 or 01.');
-    }
-
-    // 2. Validate specific delivery address
-    const cleanAddress = String(streetAddress || '').trim();
-    const genericNames = [
-        'kenya', 'nairobi', 'mombasa', 'kisumu', 'nakuru', 'eldoret',
-        'karen', 'westlands', 'kilimani', 'rongai', 'ongata rongai', 'nkaimoronya', 'kitengela', 'kiambu', 'thika'
-    ];
-    const words = cleanAddress.split(/\s+/).filter(Boolean);
-
-    if (cleanAddress.length < 10 || words.length < 2 || genericNames.includes(cleanAddress.toLowerCase())) {
-        return res.status(400).send('Address is too general. Please include your estate/building and area (minimum 10 characters).');
-    }
-
-    // 3. Save cleanPhone and cleanAddress to your database, then redirect
+app.get("/orders", requireLogin, async (req, res) => {
+    const userId = req.session.user.id;
     try {
-        // await db.query('UPDATE users SET full_name = $1, phone_number = $2, street_address = $3 WHERE id = $4', [fullName.trim(), cleanPhone, cleanAddress, req.session.user.id]);
-        res.redirect('/dashboard');
-    } catch (err) {
-        console.error(err);
-        res.status(500).send('Failed to save shipping address.');
-    }
-});
-
-
-
-
-
-
-
-app.get("/orders", async (req, res) => {
-    if (!req.session || !req.session.user) {
-        return res.redirect("/login");
-    }
-
-    try {
-        const result = await pool.query(
-            `SELECT * FROM orders WHERE user_id = $1 ORDER BY created_at DESC`,
-            [req.session.user.id]
+        const userResult = await pool.query(
+            "SELECT id, username, email, role, full_name, phone_number, street_address FROM users WHERE id = $1",
+            [userId]
         );
-        res.render("orders", {
-            user: req.session.user,
-            orders: result.rows
-        });
+        const ordersResult = await pool.query(
+            "SELECT * FROM orders WHERE user_id = $1 ORDER BY created_at DESC",
+            [userId]
+        );
+        const itemsResult = await pool.query(
+            `SELECT order_items.order_id, order_items.quantity, order_items.price_at_purchase,
+                    products.name, products.image
+             FROM order_items
+             JOIN orders ON orders.id = order_items.order_id
+             LEFT JOIN products ON products.id = order_items.product_id
+             WHERE orders.user_id = $1`,
+            [userId]
+        );
+
+        const orders = ordersResult.rows.map(order => ({
+            ...order,
+            items: itemsResult.rows.filter(item => item.order_id === order.id)
+        }));
+
+        res.render("orders", { profile: userResult.rows[0], orders });
     } catch (error) {
         console.error("Error loading orders:", error.message);
         res.status(500).send("Could not load your orders.");
@@ -578,4 +574,3 @@ app.get("/orders", async (req, res) => {
 app.listen(PORT, () => {
     console.log(`ElectroMart running at http://localhost:${PORT}`);
 });
-
